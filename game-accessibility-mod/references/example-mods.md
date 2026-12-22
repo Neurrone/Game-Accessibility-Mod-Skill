@@ -1,0 +1,97 @@
+# Example mods
+
+Reference mod's source code should live in sibling folders of the project, e.g `../Darkvision`
+
+## List of Mods
+
+### Darkvision
+
+- Game: Pathfinder: Wrath of the Righteous, CRPG
+- Engine: Unity
+- Repository: https://github.com/bradjrenshaw/darkvision-wotr
+- This is the reference for good engineering patterns for many other mods. Default reference for solving mod problems that are not game-specific
+- Learn from it (paths are relative to `src/`; a leading `/` means the repository root):
+  - graph-based UI: engine in `UI/Graph/`, driven by `UI/GraphNavigator.cs`; screens derive from `Screens/Screen.cs`, with `Screens/MainMenuScreen.cs` as an example
+  - screen reader output: `Tts.cs`, `Speech/SpeechManager.cs`. This goes through the Loadstar audio library, which loads Prism; for direct Prism bindings see soc-access
+  - reading order and what is repeated: `UI/ControlTypes.cs`, `UI/Graph/GraphAnnouncer.cs`
+  - configurable speech announcements: `UI/Announcements/`, and `Events/EventRegistry.cs` for game events
+  - internationalization: `Message.cs`, `Localization/`
+  - buffers: `Buffers/`
+  - tooltip handling: `Screens/TooltipScreen.cs`, `UI/Tooltips/TooltipFlowBuilder.cs`
+  - dev server: `Dev/DevServer.cs`, `Dev/DevHttpServer.cs`, `Dev/CSharpEvaluator.cs` (REPL)
+  - hot reload: `Modularity/ModuleLoader.cs`, `Host/Main.cs`, `ModuleMain.cs`
+  - command rebinding: `Input/InputManager.cs`, `Settings/BindingSetting.cs`, `Screens/ModKeyCaptureScreen.cs`
+  - scanner for finding points of interest: `Exploration/Scanner.cs`, `Exploration/ScanTaxonomy.cs`, `Exploration/WorldModel.cs`
+  - sonification of the environment: `Exploration/Overlays/SonarSystem.cs`, `Exploration/Overlays/WallToneSystem.cs`, `Audio/Spatializer.cs`
+
+### Civ-V-Access
+
+- Game: Civilization V, 4X
+- Engine: C++, Lua scripting
+- Repository: https://github.com/rashadnaqeeb/Civ-V-Access
+- Learn from it (paths are relative to `src/dlc/UI/`; a leading `/` means the repository root):
+  - hex grid modeling: `InGame/CivVAccess_HexGeom.lua`, `InGame/CivVAccess_CursorCore.lua`, `InGame/CivVAccess_PlotComposers.lua` (what is said about a tile)
+  - controlling entities and giving them orders: `InGame/CivVAccess_UnitControlCore.lua`, `InGame/CivVAccess_UnitActionMenu.lua`, `InGame/CivVAccess_UnitTargetMode.lua`
+  - action previews, e.g, the path and turns for a move or the expected result of an attack: `InGame/CivVAccess_UnitTargetMode.lua`, `InGame/CivVAccess_UnitSpeech.lua`
+  - surveyor for summarizing characteristics of terrain: `InGame/CivVAccess_SurveyorCore.lua`
+  - scanner: `InGame/CivVAccess_ScannerCore.lua`, `InGame/CivVAccess_ScannerSnap.lua`. It also reacts to the current context, e.g, a category for finding valid targets in combat: `InGame/CivVAccess_ScannerBackendTargets.lua`, `InGame/CivVAccess_TargetPlots.lua`
+  - additional notifications for events that are apparent to sighted players that a blind player wouldn't know about, such as unit movements or combat: `InGame/CivVAccess_ForeignUnitWatch.lua`, `InGame/CivVAccess_UnitMoveLog.lua`, `InGame/CivVAccess_CombatLog.lua`, with `InGame/CivVAccess_MessageBuffer.lua` for reviewing them
+  - announcements for units / terrain being explored or no longer in sight: `InGame/CivVAccess_RevealAnnounce.lua`
+  - UI modelling of complex screens: `Shared/CivVAccess_TabbedShell.lua`, `Shared/CivVAccess_BaseTableCore.lua`, `TechTree/CivVAccess_TechTreeAccess.lua`
+  - described images (for works of art and leaders): `Shared/CivVAccess_GreatWorkDescription.lua`, `Shared/CivVAccess_LeaderDescription.lua`; text in `/docs/great-work-descriptions.md`, `/docs/leader-descriptions.md`
+  - audio descriptions of video: replacement movie files in `/audio described intros/`, installed by `/deploy.ps1`
+  - bookmarks: `InGame/CivVAccess_Bookmarks.lua`, `InGame/CivVAccess_Beacons.lua` (audio beacons)
+  - context-sensitive help: `Shared/CivVAccess_Help.lua`, `Shared/CivVAccess_HandlerStack.lua`
+  - calling a native screen reader library (Tolk) from Lua through a proxy DLL: `/src/proxy/proxy.c`, `Shared/CivVAccess_SpeechEngine.lua`, `Shared/CivVAccess_SpeechPipeline.lua`
+
+### VisionNotIncluded
+
+- Game: Oxygen Not Included, Colony simulator
+- Engine: Unity
+- Repository: https://github.com/rashadnaqeeb/VisionNotIncluded
+- Learn from it (paths are relative to `OniAccess/`; a leading `/` means the repository root):
+  - scanner: `Handlers/Tiles/Scanner/TileScanner.cs`, `Handlers/Tiles/Scanner/Core/SnapBuilder.cs`, `Handlers/Tiles/Scanner/Sources/`
+  - using larger cursor sizes to explore the map: `Handlers/Tiles/TileCursor.cs`, `Handlers/Tiles/AreaScan/IAreaScanner.cs`
+  - conveying overlay-specific information in the world: `Handlers/Tiles/Overlays/OverlayProfileRegistry.cs`, `Handlers/Tiles/GlanceComposer.cs`, `Handlers/Tiles/Sections/`
+  - building shapes and blueprint information: `Handlers/Build/BuildToolHandler.cs`, `Handlers/Build/BuildInfoHandler.cs`, `Audio/ShapeEarconPlayer.cs`
+  - bookmarks: `Handlers/Tiles/CursorBookmarks.cs`, `Handlers/Tiles/FastTravel/`
+  - sonification: `Audio/EarconScheduler.cs`, `Audio/SonifierController.cs`
+  - audio descriptions of video: `Handlers/Screens/VideoDescriptions.cs`, `Handlers/Screens/VideoScreenHandler.cs`
+  - UI modelling for complex screens: `Handlers/Screens/DetailsScreenHandler.cs`, `Widgets/SideScreenWalker.cs`
+  - context-sensitive help: `Handlers/HelpHandler.cs`, `Handlers/HandlerStack.cs`
+  - Mac support: `Speech/SpeechOutputSelector.cs`, `Speech/MacSystemVoiceBackend.cs`, `/EnableMod/mac/`
+
+### soc-access
+
+- Game: Songs of Conquest, Heroes of Might and Magic spiritual successor
+- Engine: Unity
+- Repository: https://github.com/Neurrone/soc-access
+- Learn from it (paths are relative to `soc-access/`; a leading `/` means the repository root):
+  - combat narration: `adapters/CombatEventNarrator.cs`, `events/CombatNarrationPlanner.cs`
+  - modelling of hex-grid combat: `screens/CombatScreen.cs`, `ui/CombatHexGrid.cs`, `ui/HexGridMoves.cs`, `speech/spatial/CombatTileSpeechFormatter.cs`
+  - damage previews for actions: `adapters/CombatAdapter.AttackPreview.cs`, `adapters/CombatAdapter.SpellPreview.cs`, `ui/CombatAttackPreviewText.cs` (wording)
+  - scanner: `scanner/ScannerController.cs`, `ui/HexGridScanner.cs`
+  - clustering for finding groupings of nearby resources: `/clusters-plan.md` (design), `scanner/ScannerClusterRule.cs`, `scanner/ScannerClusterSynthesizer.cs`
+  - bookmarks: `bookmarks/AdventureBookmarkManager.cs`
+  - sonification: `audio/TileCueSelector.cs`, `audio/CueLibrary.cs`, `audio/SweepPlayer.cs`
+  - UI modelling for complex screens: `/docs/ui-graph.md`, `screens/GraphScreen.cs`, `ui/graph/`
+  - direct Prism bindings: `speech/PrismNative.cs`, `speech/SpeechService.cs`
+  - context-sensitive help: `screens/CommandListScreen.cs`, `input/AvailableCommands.cs`
+  - turning the whole mod off and back on: `SocAccessMod.cs`, `input/AccessibilityInputRouter.cs`
+  - multiplayer support: `/multiplayer-plan.md`, `scopes/PlayerScope.cs`, `screens/TurnEndAnnouncer.cs`, `screens/LobbyPlayerAnnouncer.cs`
+  - AI-written battlefield descriptions: `/battlefields/PROMPT.md`, `dev/BattlefieldDump.cs`, `battlefields/BattlefieldDescriptions.cs`
+  - integration with the game's own UI for drawing mod options: `screens/ModOptionsScreen.cs`, `ui/ModDialog.cs`, `adapters/OptionsMenuHost.cs`
+  - command rebinding that accounts for conflicts with the game's existing commands: `input/ModKeybindConflicts.cs`
+  - documentation publishing workflow with mdbook: `/docs_src/`, `/build_docs.sh`, `/.github/workflows/build-docs.yml`
+  - Mac support: `/docs/macos.md`
+
+### grimdark
+
+- Game: Grim Dawn, ARPG
+- Engine: C++
+- Repository: https://github.com/ahicks92/grimdark
+- Learn from it (paths are relative to `src/`; a leading `/` means the repository root):
+  - reverse engineering workflow for C++: `/tools/dump_exe.py`, `/tools/exe_dis.py`, `/tools/dll_dis.py`, `/tools/dll_xref.py`; findings in `/docs/exe-ui-layout.md` and `/docs/re_*.md`; how they are used in `hooks.h`, `gameapi.h`, `exe_ui.h`
+  - graph UI implementation: `core/key_graph.h`, `core/graph_builder.h`, `core/navigator.h`
+  - sonification: `core/sonar_field.h`, `sonar.cpp`, `telegraph.cpp` (incoming attacks), `hazard.cpp` (harmful ground)
+  - labeling of 2d world for orientation: `/docs/rooms.md` (design), `/tools/rooms.py`, `rooms.cpp`, `core/rooms_model.h`

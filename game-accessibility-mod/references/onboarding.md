@@ -1,0 +1,52 @@
+# Onboarding
+
+## Step 1: investigate the game
+
+Research the following with Sonnet:
+
+- Information about the game: what language and engine it is written in, its mechanics, and whether elements of it could be difficult or impossible to make accessible. For example, realtime elements that require very fast reaction times where the inputs can't be communicated efficiently to the user. For example, RTS games. Find the game manual if available, as well as the game's Wiki
+
+If something could make the game impractical to make accessible, stop and tell the user before continuing.
+
+## Step 2: setup
+
+Ensure the tools are installed to work on the game
+
+- If the game can be decompiled (e.g, a Unity game), ensure that a decompiler like ILSpy is installed. Likewise if it is in C++, ensure that the appropriate disassemblers are installed
+- A way to inject code into the game. For example, BepInEx for Unity / C#-based games
+- If the game can be decompiled, write a `decompile.ps1` or `decompile.sh` script that takes the game's install path from a `.env` file and run the script. The script should decompile the game's source to a `decompiled` folder. `decompiled` and `.env` must never be committed. Ensure there are pointers to these scripts and the decompiled source in `CLAUDE.md`
+
+## Step 3: launch script
+
+Write a launch script that launches the game, with the option to do so muted (i.e, it does not send screen reader speech or play sounds or music). Update `CLAUDE.md` with how to invoke it
+
+## Step 4: Initialization
+
+Using the `Darkvision` mod as a reference, set up the following:
+
+1. Dev server with hot reloading, and the ability to mute / unmute the game without restarting the game
+2. Graph UI framework
+3. Prism integration
+4. Internationalization
+5. Command rebinding
+6. Context-sensitive help (use `soc-access` as the reference for this one)
+7. Mod options screen that integrates with the game's own UI to configure settings, starting with command rebinding
+8. A command to turn the whole mod off and back on without restarting the game (use `soc-access` as the reference for this one). While it is off, the game's keyboard and mouse input work as if the mod were not installed
+9. Make the main menu accessible
+
+At the end of this step, you should be able to use the dev server to agentically interact with the game: inspect the UI, simulate input and hot reload. The user should be able to interact with the main menu and the mod options screen with their screen reader
+
+## Step 5: screen inventory
+
+- Use the decompiled code, if available, to inventory the screens that the game has, starting from the ones that will be needed first like the main menu and options screens. For screens, ensure that different modes like overlays, tabs, tooltips and events are also included
+- Use the dev server to visit each screen it can reach and take a screenshot. Mark the rest as not yet seen
+- For the screen inventory, save screenshots and other relevant info that you find (e.g, notes about mechanics or references to decompiled code) in `llm_docs/screens`
+- Create additional folders in `llm_docs` if needed for game systems that span multiple screens or to make future reverse engineering easier
+
+## Step 6: roadmap
+
+Using the screen inventory, create a `docs/roadmap.md` file to keep track of the work that needs to be done to make the game accessible, use task list syntax to keep track of unfinished items. For screens, use the same name as the `llm_docs/screens` folder so roadmap items can find info about their respective screens from the previous step.
+
+## Step 7: documentation
+
+Set up building of docs with `mdbook` by referencing `soc-access`
