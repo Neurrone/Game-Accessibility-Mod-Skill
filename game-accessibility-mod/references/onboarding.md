@@ -18,7 +18,7 @@ Ensure the tools are installed to work on the game. Ask the user before installi
 
 ## Step 3: launch script
 
-Write a launch script that launches the game in such a way that it doesn't take keyboard focus or bring its window to the front, see Grimdark for an example. Update `CLAUDE.md` with how to invoke it
+Write a launch script that launches the game in such a way that it doesn't take keyboard focus or bring its window to the front, see Grimdark for an example. Check that this holds for the whole startup, not only once the game has loaded, as the window can come to the front for a moment when it is created. Update `CLAUDE.md` with how to invoke it
 
 ## Step 4: Initialization
 
@@ -57,4 +57,4 @@ Set up building of docs with `mdbook` by referencing `soc-access`
 
 Create a `llm_docs/mistakes.md` file.
 
-Ensure that `CLAUDE.md` has instructions for maintaining the `llm_docs` folder in future sessions. Add a pointer to te mistakes file so future sessions can record their learnings.
+Ensure that `CLAUDE.md` has instructions for maintaining the `llm_docs` folder in future sessions. Add a pointer to te mistakes file so future sessions can record their learnings. The pointer should also say to read the file before starting work.
