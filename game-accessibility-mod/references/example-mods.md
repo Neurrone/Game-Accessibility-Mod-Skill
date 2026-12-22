@@ -2,6 +2,16 @@
 
 Reference mod's source code should live in sibling folders of the project, e.g `../Darkvision`
 
+## Reusing code
+
+Copy code from these mods instead of rewriting it. It has already been tested by players, and a rewrite tends to bring back bugs that were already fixed.
+
+- Copy code that doesn't depend on the game, changing only names and namespaces: the graph UI engine, speech, dev server, hot reload, input and rebinding, localization, buffers, settings, and their unit tests
+- Adapt code that is tied to the game, such as screens, scanner sources and event hooks: keep the structure and what the player hears, and replace the parts that read the game
+- If the new game uses a different language or engine, port the design and the tests. For example, grimdark's graph UI is a C++ port of Darkvision's
+- Before copying a file, check what else it depends on, and copy or replace that too
+- Keep the original mod's copyright and licence notice with the copied code, including for any third-party libraries that come with it. `soc-access` has no licence file, but its author allows its code to be copied
+
 ## List of Mods
 
 ### Darkvision

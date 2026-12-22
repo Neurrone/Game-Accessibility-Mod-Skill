@@ -22,16 +22,16 @@ Write a launch script that launches the game, with the option to do so muted (i.
 
 ## Step 4: Initialization
 
-Using the `Darkvision` mod as a reference, set up the following:
+Set up the following by copying the code from the `Darkvision` mod and adapting it to the game (see "Reusing code" in [example-mods.md](example-mods.md)):
 
 1. Dev server with hot reloading, and the ability to mute / unmute the game without restarting the game
 2. Graph UI framework
 3. Prism integration
 4. Internationalization
 5. Command rebinding
-6. Context-sensitive help (use `soc-access` as the reference for this one)
+6. Context-sensitive help (copy this one from `soc-access`)
 7. Mod options screen that integrates with the game's own UI to configure settings, starting with command rebinding
-8. A command to turn the whole mod off and back on without restarting the game (use `soc-access` as the reference for this one). While it is off, the game's keyboard and mouse input work as if the mod were not installed
+8. A command to turn the whole mod off and back on without restarting the game (copy this one from `soc-access`). While it is off, the game's keyboard and mouse input work as if the mod were not installed
 9. Make the main menu accessible
 
 At the end of this step, you should be able to use the dev server to agentically interact with the game: inspect the UI, simulate input and hot reload. The user should be able to interact with the main menu and the mod options screen with their screen reader
