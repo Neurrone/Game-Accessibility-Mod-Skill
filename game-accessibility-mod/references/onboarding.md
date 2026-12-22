@@ -10,7 +10,7 @@ If something could make the game impractical to make accessible, stop and tell t
 
 ## Step 2: setup
 
-Ensure the tools are installed to work on the game
+Ensure the tools are installed to work on the game. Ask the user before installing anything
 
 - If the game can be decompiled (e.g, a Unity game), ensure that a decompiler like ILSpy is installed. Likewise if it is in C++, ensure that the appropriate disassemblers are installed
 - A way to inject code into the game. For example, BepInEx for Unity / C#-based games
@@ -18,21 +18,21 @@ Ensure the tools are installed to work on the game
 
 ## Step 3: launch script
 
-Write a launch script that launches the game, with the option to do so muted (i.e, it does not send screen reader speech or play sounds or music). Update `CLAUDE.md` with how to invoke it
+Write a launch script that launches the game. Once the dev server works in step 4, add the option to launch it muted (i.e, it does not send screen reader speech or play sounds or music). Update `CLAUDE.md` with how to invoke it
 
 ## Step 4: Initialization
 
-Set up the following by copying the code from the `Darkvision` mod and adapting it to the game (see "Reusing code" in [example-mods.md](example-mods.md)):
+Set up the following by copying the code from the `Darkvision` mod and adapting it to the game (see "Reusing code" in [example-mods.md](example-mods.md)). Where an item names `soc-access` instead, port its behaviour onto the code from Darkvision, since the two mods have different versions of the graph UI and input code:
 
-1. Dev server with hot reloading, and the ability to mute / unmute the game without restarting the game
+1. Dev server with hot reloading, and the ability to mute / unmute the game without restarting the game (muting is from `soc-access`)
 2. Graph UI framework
-3. Prism integration
+3. Prism integration. Do not rely on screen reader support built into the engine, such as Godot's AccessKit integration, and make sure that it does not speak at the same time as the mod
 4. Internationalization
 5. Command rebinding
-6. Context-sensitive help (copy this one from `soc-access`)
-7. Mod options screen that integrates with the game's own UI to configure settings, starting with command rebinding
-8. A command to turn the whole mod off and back on without restarting the game (copy this one from `soc-access`). While it is off, the game's keyboard and mouse input work as if the mod were not installed
-9. Make the main menu accessible
+6. Context-sensitive help (from `soc-access`)
+7. Mod options screen that integrates with the game's own UI to configure settings, starting with command rebinding (the settings are from Darkvision, adding them to the game's own UI is from `soc-access`)
+8. A command to turn the whole mod off and back on without restarting the game (from `soc-access`). While it is off, the game's keyboard and mouse input work as if the mod were not installed
+9. Make the main menu accessible, following the per-screen workflow in `SKILL.md`
 
 At the end of this step, you should be able to use the dev server to agentically interact with the game: inspect the UI, simulate input and hot reload. The user should be able to interact with the main menu and the mod options screen with their screen reader
 
