@@ -15,6 +15,8 @@ Copy code from these mods instead of rewriting it. It has already been tested by
 
 ## List of Mods
 
+The paths below were last checked on 2026-12-23, at these commits: Darkvision `8a4385c`, Civ-V-Access `cfc5f192`, VisionNotIncluded `5e52e633`, soc-access `cf9e053e`, grimdark `ddca94d`, rotp-access `592fef9`. If a path no longer exists, search the mod for the file's name, and correct the path here
+
 ### Darkvision
 
 - Game: Pathfinder: Wrath of the Righteous, CRPG
@@ -42,6 +44,8 @@ Copy code from these mods instead of rewriting it. It has already been tested by
 - Repository: https://github.com/rashadnaqeeb/Civ-V-Access
 - Learn from it (paths are relative to `src/dlc/UI/`; a leading `/` means the repository root):
   - hex grid modeling: `InGame/CivVAccess_HexGeom.lua`, `InGame/CivVAccess_CursorCore.lua`, `InGame/CivVAccess_PlotComposers.lua` (what is said about a tile)
+  - activating a tile, with a list to choose from when there are several things on it: `InGame/CivVAccess_CursorActivate.lua`, tests in `/tests/cursor_activate_test.lua`
+  - settings and their choices: `InGame/CivVAccess_InGameStrings_en_US.lua` (`SETTINGS_`), `/README.md` for what they do
   - controlling entities and giving them orders: `InGame/CivVAccess_UnitControlCore.lua`, `InGame/CivVAccess_UnitActionMenu.lua`, `InGame/CivVAccess_UnitTargetMode.lua`
   - action previews, e.g, the path and turns for a move or the expected result of an attack: `InGame/CivVAccess_UnitTargetMode.lua`, `InGame/CivVAccess_UnitSpeech.lua`
   - surveyor for summarizing characteristics of terrain: `InGame/CivVAccess_SurveyorCore.lua`
@@ -97,6 +101,14 @@ Copy code from these mods instead of rewriting it. It has already been tested by
   - documentation publishing workflow with mdbook: `/docs_src/`, `/build_docs.sh`, `/.github/workflows/build-docs.yml`
   - Mac support: `/docs/macos.md`
 
+### rotp-access
+
+- Game: Remnants of the Precursors, a Master of Orion successor, 4X
+- Engine: Java
+- Repository: https://github.com/Neurrone/rotp-access
+- Learn from it (paths are relative to `module/src/main/java/rotpa/module/`; a leading `/` means the repository root):
+  - announcing ranges and areas only when the cursor crosses their edge, and a key that says them for the current position: `map/GalaxyMap.java` (`landed`, `rangeHere`, `coordinates`), `map/GameMap.java` (`rangeWord`); design in `/docs/keymap.md` ("Range speech") and `/docs/decisions.md`
+
 ### grimdark
 
 - Game: Grim Dawn, ARPG
@@ -104,6 +116,7 @@ Copy code from these mods instead of rewriting it. It has already been tested by
 - Repository: https://github.com/ahicks92/grimdark
 - Learn from it (paths are relative to `src/`; a leading `/` means the repository root):
   - reverse engineering workflow for C++: `/tools/dump_exe.py`, `/tools/exe_dis.py`, `/tools/dll_dis.py`, `/tools/dll_xref.py`; findings in `/docs/exe-ui-layout.md` and `/docs/re_*.md`; how they are used in `hooks.h`, `gameapi.h`, `exe_ui.h`
+  - launching the game without it taking focus: `/tools/inject.ps1` (`-Launch`), `inject/main.cpp` (starts the window without activating it), `hooks.cpp` (stops the game from activating itself later, see "dev mode"); explained in `/AGENTS.md` under "How it stays unfocused"
   - graph UI implementation: `core/key_graph.h`, `core/graph_builder.h`, `core/navigator.h`
   - sonification: `core/sonar_field.h`, `sonar.cpp`, `telegraph.cpp` (incoming attacks), `hazard.cpp` (harmful ground)
   - labeling of 2d world for orientation: `/docs/rooms.md` (design), `/tools/rooms.py`, `rooms.cpp`, `core/rooms_model.h`
