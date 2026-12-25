@@ -1,109 +1,94 @@
 ---
 name: game-accessibility-mod
-description: Best practices and reference mods for building screen reader accessibility mods for games. Use whenever the user wants to make a game playable by blind or visually impaired players, start or extend a game accessibility mod, add speech output or keyboard navigation to a game, or make a game's menus, tooltips, maps or combat work with a screen reader such as NVDA or JAWS, even if they don't use the word "accessibility".
+description: Best practices and reference mods for building screen reader accessibility mods for games. Use whenever the user wants to make a game playable by blind or visually impaired players, start or extend a game accessibility mod, add speech output or keyboard navigation to a game, or make a game's menus, tooltips, maps or combat work with a screen reader such as NVDA or JAWS, even if they don't use the word "accessibility". Also use it for questions and bug reports about an existing accessibility mod, before changing anything.
 ---
 
 # Screen reader game accessibility mods
 
 The goal of this skill is to produce high-quality mods for making a game accessible with a screen reader. This means:
 
-- completeness: all screens and mechanics are covered, in order of what is most essential to play the game
-- Equivalence: the experience of playing the game matches what a sighted player gets. This also means that the mod does not expose info that the player should not be aware of, such as unexplored locations. Before working on a map or anything else with hidden information, write down the game's visibility rules in `llm_docs/systems`: what the player sees now, what they remember from earlier, and what is never shown. The mod never plays the game for the player. If the player can’t react well, make the information earlier, shorter or easier to repeat. Never pause, choose or act for them, and don’t offer that as an option, even one that’s off by default.
-- Stability: actual game's code is used whenever possible, e.g when activating a menu item or reading combat events. Call the same entry point as the player's click or key press. If that entry point can't be used, e.g, because it depends on the mouse position, reproduce everything it does before and after the action. No workarounds like pointing the cursor to specific positions on the screen and clicking in hope that element is the right one are allowed
-- UI: screen modelling that avoids unneeded reliance of functions that can only be triggered via hotkeys. Most functionality discoverable in the tab order. Ensure the mod doesn't cache UI state across frames that could cause staleness bugs
-- Speech: Decide what to say from what a sighted player sees. announcements are brief and put the part that varies first, e.g, "grass" rather than "plot grass". Leave out filler and routine key hints, but never leave out or reword the game's own information. Silence is a valid answer when it has one clear meaning, such as “wall” or “nothing happened”. Choose the most common, least interesting case as the silent one. Silence is a fault when something changed, or when the player can’t tell what it means. Queue speech by default, so that game events are not lost. A key press stops earlier speech: screen readers on Windows already do this, so the mod only needs to do it for voices it controls itself, such as a system voice
-- Visual feedback: as the mod's focused element changes, ensure that it is always visible on-screen and if there are tooltips that the mod reads for it, ensure those tooltips are also visible. When in the game map, ensure a cursor is drawn to indicate the location of the accessibility cursor as it moves.
-- Multiplayer-ready: if the game supports multiplayer, the mod does not hard-code assumptions that would make it difficult to introduce multiplayer support
-- Engineering best practices: unit tests, avoiding long source code files that are difficult to maintain, duplication that causes the same type of thing to be implemented multiple times leading to divergence
+- Completeness: all screens and mechanics are covered, in order of what is most essential to play the game
+- Equivalence: the experience of playing the game matches what a sighted player gets. The mod does not expose what the player should not be aware of, such as unexplored locations. It never plays the game for the player: if they can't react well, make the information earlier, shorter or easier to repeat. Never pause, choose or act for them, and don't offer that as an option, even one that's off by default
+- Stability: screens are built from the game's own objects, and actions call the game's own code, in the ways that [reverse-engineering.md](references/reverse-engineering.md) allows. The mod never takes text or state from what the game draws, never clicks at a position that does not come from the item's own object, and never clicks to find out what is there. If no allowed way works, ask the user
+- UI: everything that the player can do on the game's own screen can be found in the tab order, not only through a hotkey. The mod's own aids, such as a map cursor or scanner, may be keys alone. Information is in the tab order or a buffer, or behind a key in the command list
+- Speech: decide what to say from what a sighted player sees. Announcements are brief and put the part that varies first, e.g, "grass" rather than "plot grass". Leave out filler and routine key hints, but never leave out or reword the game's own information. Silence is a valid answer when it has one clear meaning, such as "wall" or "nothing happened". Choose the most common, least interesting case as the silent one. Silence is a fault when something changed, or when the player can't tell what it means. Queue speech by default, so that game events are not lost. A key press stops earlier speech: screen readers on Windows already do this, so the mod only needs to do it for voices it controls itself, such as a system voice
+- Visual feedback: the focused element is always visible on the screen, with the tooltip that the mod reads for it. On a map, a cursor is drawn where the accessibility cursor is
+- Restraint: add no setting, confirmation, warning, delay, key or text of the mod's own invention, see CODE-9 in [screens.md](references/screens.md). If something is dangerous, change the structure instead, such as where focus starts
+- Multiplayer-ready: if the game supports multiplayer, nothing is hard-coded that would make it difficult to support
+- Engineering: unit tests, no long source files that are difficult to maintain, and no duplication that lets the same thing be implemented in several ways
+
+## Who does what
+
+Building a screen means reading many files and images. Done in the main session, this fills its context, and rules are lost when it is compacted.
+
+- The main session briefs, checks, commits and talks to the user. It does not build screens, nor the base of the mod in onboarding. It may change one behaviour of one existing screen directly, and hands over when that grows or needs more research than a few files
+- A builder is a subagent. It gets one screen, or two or three that share code, and writes the notes after each one. If it has open questions, it builds what does not depend on them and returns; continue the same builder after the answers. If the approach changes, start a new one
+- A reviewer is a subagent that did not build what it reviews
+- Brief each of them with a filled-in copy of [brief-template.md](references/brief-template.md)
+- Only one agent at a time uses the game, unless the user allowed [several instances](#testing). This is no reason to build in the main session: work that only needs source, such as pass A of a review, comparing with the reference mod or listing the game's input handlers, runs in parallel meanwhile
+
+## Deciding, and asking the user
+
+For every design question, whatever it is about (keys, what is spoken and when, layout, confirmations, settings, what to leave out), go through this in order:
+
+1. The user's earlier answers, in `llm_docs/decisions.md`. An answer about one kind of control holds for all controls of that kind in the mod. Using it for something else is your own choice: say so, and do not record it as agreed
+2. For information, a state or a control: does the game show it here? If not, the mod does not add it
+3. If the game shows it, or it is one of the mod's own aids (cursor, scanner, buffers, coordinates): do what the reference mod does, see "Following a reference mod" in [example-mods.md](references/example-mods.md). Where it disagrees with [screens.md](references/screens.md):
+   - if a fact about this game makes one of the two unsuitable, the game decides. The fact is something that the game's code or a screenshot shows: write it in the notes with its source, and tell the user
+   - otherwise screens.md decides the structure (tab stops, order, rows, regions), the controls as listed in UI-9 and the coordinates in UI-8, and the reference mod decides what is said and the other keys inside a stop
+4. Only what is still open is a question for the user. Ask it before building, and say what the game shows, what the reference mod does, and why that does not settle it
+
+Always ask about: a difference from the reference mod that step 3 does not settle; leaving out one of its features, also when it is only left out for now; how each range is announced; and the choices for main screens in "Following a reference mod".
+
+Ask questions together. For each, say what the player does, what they would hear with each answer, and your recommendation. Don't use names from the code.
+
+If the user said that you should work autonomously, take the answer that this order supports best, write it to `llm_docs/questions.md` with the question and what another answer would change, and go on. The choices for main screens are written there before building. Such a default never makes an exception to a rule of this skill, and does not count as agreed by the user. What needs their agreement, such as a click that reverse-engineering.md only allows with it, accepting a broken rule, an install or several instances, is left out and written there too. Reviews are still done. When the user is back, ask these questions first.
 
 ## Workflow
 
-Because making a screen accessible requires reading many files and images which bloats context, do so in subagents and not the parent conversation. A subagent may work on multiple related screens.
+Onboarding is something that the user explicitly asks for: follow [onboarding.md](references/onboarding.md). If there is no mod yet and the user asks for a screen, say that onboarding comes first, and ask. For a mod whose `CLAUDE.md` does not say how to work with this skill, follow "Mods that already exist" there.
 
-1. Onboarding: this is something that the user will explicitly ask you to do. If the mod already exists but has no `llm_docs/screens`, and its `CLAUDE.md` does not say where the notes on screens are, follow "Repositories without this workflow" instead
-2. The user prompts you to make screens or specific mechanics accessible, or may ask you to work from the roadmap.
-3. You perform any needed research and ask any clarifying questions. Every design point that is genuinely unclear goes to the user before you build it, whatever it is about: keys, what is spoken and when, how a screen is laid out, confirmations, settings, or what to leave out. Do not settle it yourself and mention it afterwards. The same goes for every difference from the reference mod, see [Following the reference mod](#following-the-reference-mod). Ask such questions together, each with what the player would notice and your recommendation. Do not ask about what the reference mod, the game or the user's earlier answers already settle
-4. The process of making each screen or mechanic accessible:
+Before building a batch of screens, five at most, check in the roadmap that every built screen is reviewed. If not, review those first, until each broken rule is fixed or accepted by the user. A screen whose `review.md` is missing or has open rules counts as built, whatever the roadmap says. Research for the next screens may go on meanwhile.
 
-- Copy [notes-template.md](references/notes-template.md) to `llm_docs/screens/<screen>/notes.md` (e.g, `screens/main_menu` for the main menu screen) and fill it in during the steps below, as described in [screens.md](references/screens.md). If the screen already has notes, read them first, and add what they lack from the template
-- Research the screen and decompiled code for it, and add what you find to the notes. Ensure you have an actual screenshot(s) to work from, if not see next item
-- Launch the game and using the dev server, navigate to that screen, using the REPL or a saved game in `llm_docs/saves`
-- Take screenshots of the screen and save them to `llm_docs/screens/<screen>` if needed
-- If a reference mod has something similar, list and compare what it does before designing yours, as described in [Following the reference mod](#following-the-reference-mod)
-- Together with the decompiled code if available, Model the screen, ensure every element of information on that screen is accessible to the user in tab order or a buffer or there is a hotkey to get that information. For events, ensure they are narrated, using the reference mods as examples. If the screen has multiple modes, tabs or overlays, ensure they are all accessible as well
-- A mod option may depend on another only if that is clear to the player: say so in its label or tooltip, or make it unavailable while it has no effect. When adding to an existing setting, reconsider the whole setting instead of adding another option beside it
-- Implement the model without waiting for the user's approval, except for the points in step 3. If a new one comes up while you work, ask then
-- Fill in what is expected in each situation, then hot reload and verify using the dev server. The screen is done when:
-  - Every requirement in the checks is done or not applicable, with what shows it, and no situation is unchecked. If only a part of the screen was worked on, this goes for that part. What cannot be checked is named to the user
-  - Every element in the screenshot and decompiled code is reachable, including each mode, tab and overlay. Elements that the game shows only in some situations are reachable whenever it shows them, and not otherwise
-  - The speech log shows the right text for moving through the screen, activating controls and any events, with nothing repeated or missing. If activating a control says nothing, the test has failed, even if the action worked
-  - Every switching control was activated until it was back at its first state, with the control and with the game's key for it, and each state was spoken
-  - Every key named in a hint, tutorial note or guide was pressed in the running game and did what the text says. A key in the game's input map may have no code that handles it. If a key does nothing in the game, do not mention it, and do not add it as a command of the mod without asking
-  - The same thing is read the same way however the player gets to it: by moving, jumping, Tab and Shift+Tab, and closing a menu over it. Use one function for the text, and compare the speech of each way after every change to it
-  - Actions changed the actual game state, not only what was spoken
-  - Each new or changed mod setting was changed by itself from the defaults, in the options screen with the keyboard, and its effect was heard. Turning on several settings together from a script hides the ones that do nothing by themselves
-  - Opening, closing and reopening the screen leaves focus in a sensible place, with no errors in the log
-  - If the change affects how the mod holds or hooks game objects, going from the main menu into a game and back several times causes no crash or errors. Do this through the game's own menus with the keyboard, and at least once with the mod installed as a player would have it, without the dev server
-  - Every item on the list of the reference mod's features behaves the same way, cannot apply to this game (with the reason in the notes), or differs in a way that the user agreed to. This includes differences that a reviewer found
-  - Unit tests pass, with new tests for logic that doesn't depend on the game
-- Review the changes adversarially with a separate subagent focusing on the above rules, and looking at the reference mods to see which missing features are applicable. The reviewer first makes their own list of behaviours from the reference mod's source and the game's input handlers, with a table of all keys, and only then looks at this mod and its notes, including whether the checks have everything on their own list, whether each requirement marked as done has something to show for it, and whether some of the rows are true in the running game, as reviewing the code alone does not show what is missing. They report what works differently as well as what is missing. Give them the rules, not your conclusions. A comparison with a reference mod is complete only after this, not when every item of your own list is done. Reviews may be done in batches of multiple screens at once if there are multiple screens being worked on
-- Update the screen's notes and the roadmap. Keep the rows of what was fixed, as the next change is tested against them. Record findings that apply beyond this screen, such as the causes of crashes, engine quirks and approaches that failed, in `llm_docs/systems`. Put rules that must be followed to avoid them in `CLAUDE.md` or a document it points to, such as `llm_docs/mistakes.md`, so that future sessions see them. Copy anything marked as unchecked or not seen into handoffs and summaries with that mark, and check it before relying on it
-- Give the user a short list of steps to try with their screen reader, and say what you could not verify. List every exception that you wrote into the code, such as a case where something is not announced, with what the player will not hear
+Then, for each screen or mechanic that the user names, or that is next in the roadmap:
 
-## Repositories without this workflow
+1. Research: the builder copies [notes-template.md](references/notes-template.md) to `llm_docs/screens/<screen>/notes.md`, or reads the notes that exist and adds what they lack, and fills in the lists from screenshots, the game's code and the reference mod. New screenshots are saved beside the notes. Use the dev server and the saves in `llm_docs/saves` to get to the screen
+2. Plan the layout from the rules in [screens.md](references/screens.md), and settle the questions as described above
+3. Build it without waiting for approval of the plan, except for open questions. If a new one comes up, ask then
+4. Test it in the running game: fill in what is expected in each situation before testing, then what was observed. Run the unit tests as well. If something fails only in the test setup, fix the setup, not the mod, and tell the user
+5. The main session sets the screen to "built" in the roadmap, and has it reviewed as described under "Reviews" in screens.md
+6. Update the notes, the roadmap and the player's guide in the same commit as the change. What applies beyond this screen goes in `llm_docs/systems`, and rules that prevent a mistake from being repeated in `llm_docs/mistakes.md`
 
-When this skill is added to a mod that already exists, do not run the onboarding or rearrange its documents. Before the first change:
+Every change to what the player hears or presses is reviewed, whatever its size. For a small one, the reviewer only answers the rules that it can affect.
 
-1. Read `CLAUDE.md`, `AGENTS.md`, the documentation and recent commits. Find where the repository already keeps the same knowledge, such as a list of keys, decisions of the owner, notes about the game, a roadmap, or a list of known issues
-2. Find out how to build, install, start and test the mod, whether there is a dev server or another way to send keys and read what was spoken, and whether tests can run without touching the player's saves
-3. Tell the user in a short summary what you found, what is missing for this workflow, and what you suggest. Ask about these together:
-   - where the notes go. Suggest `llm_docs/screens/<screen>/notes.md`, unless the repository has its own place for notes about screens
-   - what to add from [onboarding.md](references/onboarding.md), such as a dev server or a muted launch
-   - which reference mod to compare with, if the repository does not say
-4. Add a pointer to `CLAUDE.md` that says where the notes are and to read this file, so that later sessions find them
+For a question or a bug report, read the notes of the screen and the rules first, as the behaviour may be intended. If it is a fault, add a row for it to the notes, fix it, test it, and have the change reviewed like any other.
 
-Then treat every screen as one without checks, and create its notes when you first work on it. Link to existing documents instead of copying them: if there is already a table of keys or a list of decisions, "From" can name it, and "Decisions" is a link. Where a document and the running mod disagree, tell the user. Decisions of the owner in existing documents count as the user's decisions.
+## Reporting to the user
 
-If the repository's own rules conflict with this skill, follow the repository's rules, and tell the user about the conflict.
-
-## Multiple Instances
-
-By default, run one instance of the game and offer to run more than one to speed up verification if it would be helpful. Only use multiple instances if the user gives permission, as the system may not be capable of running multiple instances of the game. For example, when delegating a large number of screens that need to be made available to multiple subagents and having each run its own copy of the game. Most games only allow a single-instance to run, so workarounds may be required. If the user has agreed to run multiple instances, update CLAUDE.md to mention this as well as how to launch multiple instances.
-
-## Following the reference mod
-
-Use the existing mod whose problems are most similar as the reference for how something is done and what features exist. For example, for a game with hex grids and tile-based combat on the world, refer to `Civ-V-Access`, or if it has elements of Heroes of Might and Magic, refer to `soc-access`. Players know its keys, wording and behaviour, so follow it unless this game gives a reason to differ and the user agrees. Do not judge alone whether a difference matters: differences are easily missed because they look like improvements. "Easier to remember", "simpler to implement" and "minor" are not reasons. Every case where this mod stays silent and the reference mod speaks is a difference to ask about too: "goes without saying", "redundant" and "it is said on the next move" are not reasons either.
-
-1. List what the reference mod has in the area you are working on, from its source and docs, in the checks of the screen's notes: features, confirmations, settings with their choices, spoken texts, tests, and a table of every key beside this mod's, including keys it leaves unused on purpose, such as the arrow keys on a hex grid. Mark each item as include, not applicable (with the reason) or ask the user
-2. Compare behaviour, not names. For each item, write down what the reference mod does in each situation, with its source file and line, and beside it what this mod does or will do. Situations include: nothing there, one thing, several things in the same place, an enemy, something already selected, nothing selected, a repeated press and the limits. For example, "Enter: implemented" is not an answer, while "Enter on a tile with a city and a unit: opens a list of both (file:line)" is. "Already covered" needs the same evidence
-3. Ask the user before building about every difference in keys, behaviour, texts or settings, and every feature you would leave out. If a key clashes with the game or with this mod, propose a change to only that key, not the related keys. Record what was agreed and why under "Decisions" in the screen's notes; a note there or in the roadmap does not replace asking. Features that cannot apply to this game only need the reason in the notes, and replacing the reference mod's terms with this game's own terms is not a difference
-4. For a map or another main screen that the player uses all the time, also show the user:
-   - the table of keys, with every difference and clash
-   - the kinds of things on the map, how many types of each there are, and the questions a player needs to ask about them, with the key, scanner category or survey that answers each. A question that needs several lists, or has no answer, shows what is missing
-   - the categories and subcategories of a scanner or similar list beside the reference mod's, in order, with what each is grouped by
-   - the order of the tab stops, with a reason for each position, see [ui.md](references/ui.md)
-5. Reuse its texts, adapted to this game, and replicate its tests for the functionality you take
+- Describe each item by what the player does, what they hear now and what they would hear. Give a short list of steps to try with their screen reader
+- "Not tested" is only for what cannot be tested, with the reason. Test the rest
+- Report everything that you noticed and judged acceptable, worked around, or left as it is, and every case where the mod stays silent on purpose
+- Name a broken rule as such, and say what a review did not cover
+- Before saying that something is finished, compare it with the list that defines it: the steps of onboarding, the inventory, or the rules of the review. Copy "unchecked" and "not seen" into summaries and handoffs, and check such things before relying on them
 
 ## Testing
 
-- Use a separate profile or save folder for testing if possible, so that the player's saves and settings are not changed. Otherwise, let the player know that their current save files will be used; this is likely fine if the mod is in its early stages since no real gameplay would have occured
-- Before activating controls from a script, check in the code what they do. Do not activate ones with effects outside the game, such as opening a store page, wishlisting, buying, posting or sending feedback, unless the user agrees. Check what the code behind them does instead
-- Check what has focus before sending each key, rather than sending a fixed sequence that may land on the wrong control
+- Use a separate profile or save folder if possible, so that the player's saves and settings are not changed. Otherwise, tell the player that their current saves will be used
+- Test runs have no effects outside the game. Achievements, statistics and cloud saves are cut off. Before activating a control from a script, check in the code what it does, and do not activate ones that open a store page, buy, post or send something, unless the user agrees
+- Send keys with the dev server's helper that names the control that must have focus, and that refuses to press if another one has it
+- Run one instance of the game. Several speed up testing, but may not work or may be too much for the system, so they need the user's permission: ask once when testing holds up the work, and write the answer in `CLAUDE.md`, with how to start them
 
 ## References
 
-Read only the files relevant to the current task.
+After a compaction, read this file and the one for the current step again from disk. What is restored by itself may be outdated, and leaves out the references.
 
-| File                                              | Read when                                                 |
-| ------------------------------------------------- | --------------------------------------------------------- |
-| [onboarding.md](references/onboarding.md)         | onboarding users: initial research and setting up the mod |
-| [example-mods.md](references/example-mods.md)     | Looking for how an existing mod solved a similar problem  |
-| [ui.md](references/ui.md)                         | how to model the game's screens                           |
-| [screens.md](references/screens.md)               | before working on any screen                              |
-| [notes-template.md](references/notes-template.md) | copy it for the notes of a new screen                     |
-
-## Common mistakes
-
-- Full-scene scans every frame, e.g, Unity's `FindObjectsOfType`. They cause stutter in both the game and speech. Instead, get objects from the game's own managers, or hook the events or methods that run when they are created, shown or destroyed. Keeping a reference to an object is fine, but read its current values when they are needed, and check that it still exists first
-- Using objects that the game has destroyed, which can crash it. Leaving a game or changing scene destroys many at once, sometimes in the middle of the mod's own handler for the key press that caused it. After calling the game, check objects again before using them, and remove destroyed ones from the mod's lists
-- For new mod commands, ensure that they can be activated without a numpad, since most laptops don't have one
+| File                                                        | Read when                                                                                                   |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| [screens.md](references/screens.md)                         | before any change to a screen, however small, and before reviewing one: the design rules, notes and reviews |
+| [reverse-engineering.md](references/reverse-engineering.md) | before reading anything from the game or activating anything in it                                          |
+| [example-mods.md](references/example-mods.md)               | before designing something that an existing mod may have solved, and before copying code                    |
+| [onboarding.md](references/onboarding.md)                   | setting up a new mod, or using this skill in a mod that already exists                                      |
+| [notes-template.md](references/notes-template.md)           | copy it for the notes of a new screen                                                                       |
+| [review-template.md](references/review-template.md)         | copy it for the review of a screen or shared part                                                           |
+| [brief-template.md](references/brief-template.md)           | copy it for the brief of a builder or reviewer                                                              |
+| [claude-md-template.md](references/claude-md-template.md)   | copy it for the mod's `CLAUDE.md`                                                                           |

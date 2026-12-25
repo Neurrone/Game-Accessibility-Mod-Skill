@@ -1,6 +1,31 @@
 # Example mods
 
-Reference mod's source code should live in sibling folders of the project, e.g `../Darkvision`
+## Which mod for what
+
+- Code and architecture: Darkvision
+- Controls, buffers, the command list, help, mod options, the wording of announcements, and sounds: `soc-access`. For tooltips with clickable elements: Darkvision
+- The map and what belongs to the genre, including its keys: the mod whose game is most similar, e.g, `Civ-V-Access` for a 4X game or a hex grid on a world map, or `soc-access` for tile-based combat like in Heroes of Might and Magic
+
+"The reference mod" in this skill means the mod named here for the matter at hand. Read how it does something before designing your own, also for tools such as the launch script or finding addresses in a native game.
+
+## Following a reference mod
+
+Players know its keys, wording and behaviour, so follow it unless the order in "Deciding, and asking the user" in `SKILL.md` settles the difference, or the user agrees to it. Do not judge alone whether a difference matters: differences are easily missed because they look like improvements. "Easier to remember", "simpler to implement", "minor" and "not yet" are not reasons. Every case where this mod stays silent and the reference mod speaks is a difference too: "goes without saying", "redundant" and "it is said on the next move" are not reasons either.
+
+1. List what the reference mod has in the area you are working on, from its source and docs, in the screen's notes: features, confirmations, settings with their choices, spoken texts, tests, and a table of every key beside this mod's, including keys it leaves unused on purpose, such as the arrow keys on a hex grid
+2. Compare behaviour, not names. For each item, write down what the reference mod does in each situation, with its source file and line, and beside it what this mod does or will do. Situations include: nothing there, one thing, several things in the same place, an enemy, something already selected, nothing selected, a repeated press and the limits. For example, "Enter: implemented" is not an answer, while "Enter on a tile with a city and a unit: opens a list of both (file:line)" is. "Already covered" needs the same evidence
+3. Ask the user before building about every difference that this order does not settle, and every feature you would leave out. If a key clashes with the game or with this mod, propose a change to only that key, not the related keys. A note in the screen's notes or the roadmap does not replace asking. Features that cannot apply to this game only need the reason in the notes, and replacing the reference mod's terms with this game's own terms is not a difference
+4. For a map or another main screen that the player uses all the time, also show the user:
+   - the table of keys, with every difference and clash
+   - the kinds of things on the map, how many types of each there are, and the questions a player needs to ask about them, with the key, scanner category or survey that answers each. A question that needs several lists, or has no answer, shows what is missing
+   - the categories and subcategories of a scanner or similar list beside the reference mod's, in order, with what each is grouped by
+   - the ranges and areas, with the ways to announce each, see [screens.md](screens.md)
+   - the order of the tab stops, with a reason for each position, how many presses away each is, and which ones you suggest a key for
+5. Reuse its texts, adapted to this game, and replicate its tests for the functionality you take
+
+## Where they are
+
+Reference mod's source code should live in sibling folders of the project, e.g `../Darkvision`. If one that you need is missing, ask the user before cloning it there from its repository below. The paths below may differ in a newer version
 
 ## Reusing code
 
@@ -15,14 +40,14 @@ Copy code from these mods instead of rewriting it. It has already been tested by
 
 ## List of Mods
 
-The paths below were last checked on 2026-12-23, at these commits: Darkvision `8a4385c`, Civ-V-Access `cfc5f192`, VisionNotIncluded `5e52e633`, soc-access `cf9e053e`, grimdark `ddca94d`, rotp-access `592fef9`. If a path no longer exists, search the mod for the file's name, and correct the path here
+The paths below were last checked on 2026-12-23, at these commits: Darkvision `8a4385c`, Civ-V-Access `cfc5f192`, VisionNotIncluded `5e52e633`, soc-access `cf9e053e`, grimdark `ddca94d`, rotp-access `592fef9`.
 
 ### Darkvision
 
 - Game: Pathfinder: Wrath of the Righteous, CRPG
 - Engine: Unity
 - Repository: https://github.com/bradjrenshaw/darkvision-wotr
-- This is the reference for good engineering patterns for many other mods. Default reference for solving mod problems that are not game-specific
+- This is the reference for good engineering patterns for many other mods
 - Learn from it (paths are relative to `src/`; a leading `/` means the repository root):
   - graph-based UI: engine in `UI/Graph/`, driven by `UI/GraphNavigator.cs`; screens derive from `Screens/Screen.cs`, with `Screens/MainMenuScreen.cs` as an example
   - screen reader output: `Tts.cs`, `Speech/SpeechManager.cs`. This goes through the Loadstar audio library, which loads Prism; for direct Prism bindings see soc-access
@@ -85,6 +110,7 @@ The paths below were last checked on 2026-12-23, at these commits: Darkvision `8
   - combat narration: `adapters/CombatEventNarrator.cs`, `events/CombatNarrationPlanner.cs`
   - modelling of hex-grid combat: `screens/CombatScreen.cs`, `ui/CombatHexGrid.cs`, `ui/HexGridMoves.cs`, `speech/spatial/CombatTileSpeechFormatter.cs`
   - damage previews for actions: `adapters/CombatAdapter.AttackPreview.cs`, `adapters/CombatAdapter.SpellPreview.cs`, `ui/CombatAttackPreviewText.cs` (wording)
+  - review buffers: `buffers/`, `/docs_src/src/buffers.md`
   - scanner: `scanner/ScannerController.cs`, `ui/HexGridScanner.cs`
   - clustering for finding groupings of nearby resources: `/clusters-plan.md` (design), `scanner/ScannerClusterRule.cs`, `scanner/ScannerClusterSynthesizer.cs`
   - bookmarks: `bookmarks/AdventureBookmarkManager.cs`
@@ -116,6 +142,8 @@ The paths below were last checked on 2026-12-23, at these commits: Darkvision `8
 - Repository: https://github.com/ahicks92/grimdark
 - Learn from it (paths are relative to `src/`; a leading `/` means the repository root):
   - reverse engineering workflow for C++: `/tools/dump_exe.py`, `/tools/exe_dis.py`, `/tools/dll_dis.py`, `/tools/dll_xref.py`; findings in `/docs/exe-ui-layout.md` and `/docs/re_*.md`; how they are used in `hooks.h`, `gameapi.h`, `exe_ui.h`
+  - finding addresses again after an update of the game: `/tools/exe_reloc.py` compares the code of the old and new version, so keep a dump of each version. `version_gate.cpp` installs no hooks in a version of the game that it does not know, and says so
+  - do not copy its text capture (`textcap`), which records the text that the game draws. Its own `/AGENTS.md` keeps it only for development and as a fallback, and this skill forbids both, see CODE-7 in [reverse-engineering.md](reverse-engineering.md)
   - launching the game without it taking focus: `/tools/inject.ps1` (`-Launch`), `inject/main.cpp` (starts the window without activating it), `hooks.cpp` (stops the game from activating itself later, see "dev mode"); explained in `/AGENTS.md` under "How it stays unfocused"
   - graph UI implementation: `core/key_graph.h`, `core/graph_builder.h`, `core/navigator.h`
   - sonification: `core/sonar_field.h`, `sonar.cpp`, `telegraph.cpp` (incoming attacks), `hazard.cpp` (harmful ground)
