@@ -1,0 +1,12 @@
+{
+  "name": "game-accessibility-mods",
+  "description": "Skill and subagents for building screen reader accessibility mods for games",
+  "owner": { "name": "Dickson Tan" },
+  "plugins": [
+    {
+      "name": "game-accessibility",
+      "source": "./",
+      "description": "Builds screen reader accessibility mods for games: design rules, reference mods, and subagents that build and review screens"
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 For a mod that already exists, go to [Mods that already exist](#mods-that-already-exist).
 
-Subagents do steps 3, 4, 5 and 7, as described under "Who does what" in `SKILL.md`, and the main session does the others. For work that is not a screen, leave out what does not fit in the brief. Finish all steps without stopping in between, except for questions that block the work.
+Subagents do steps 3, 4, 5 and 7, as described under "Who does what" in `SKILL.md`, and the main session does the others. Builders also do the work that is not a screen. Finish all steps without stopping in between, except for questions that block the work.
 
 Ask these together at the start:
 
@@ -29,26 +29,6 @@ Create these files in `llm_docs`:
 - `mistakes.md`: rules from corrections and wrong assumptions
 - `decisions.md`: what the user decided for the whole mod or a screen, by topic, in their own words with the date. Nothing that a session chose goes in here
 - `questions.md`: only used while the user said to work without them. Each question has the answer that was assumed and what another answer would change
-
-Add a hook to the mod's `.claude/settings.json` that reminds you after a compaction, as summaries of a session tend to lose the rules of this skill:
-
-```json
-{
-  "hooks": {
-    "SessionStart": [
-      {
-        "matcher": "compact",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "echo The context was compacted. Read SKILL.md and the reference file for the current step again from disk, as CLAUDE.md says, before going on. The summary is not enough."
-          }
-        ]
-      }
-    ]
-  }
-}
-```
 
 Create `docs/roadmap.md`, with the main menu, the mod options screen and the help screen as its first entries.
 
@@ -101,7 +81,7 @@ Fill in the reference mods in `CLAUDE.md`, from "Which mod for what" in [example
 
 ## Step 6: roadmap
 
-Add the screens of the inventory to `docs/roadmap.md`, to keep track of the work that needs to be done to make the game accessible, use task list syntax to keep track of unfinished items. For screens, use the same name as the `llm_docs/screens` folder, linking each screen to its associated `notes.md`. Each screen has its state, see "Reviews" in [screens.md](screens.md). If it is difficult to get to a specific screen directly via the REPL, have this noted as a planned task when it is time to work on the screen in the roadmap and also plan to create a save file for it.
+Add the screens of the inventory to `docs/roadmap.md`, to keep track of the work that needs to be done to make the game accessible, use task list syntax to keep track of unfinished items. For screens, use the same name as the `llm_docs/screens` folder, linking each screen to its associated `notes.md`. Each screen has its state, see "Reviews" in `SKILL.md`. If it is difficult to get to a specific screen directly via the REPL, have this noted as a planned task when it is time to work on the screen in the roadmap and also plan to create a save file for it.
 
 For example, the main screen of a game with a map may require reading the map, moving units, providing orders etc. These subtasks should be in that screen's `notes.md`
 
@@ -125,7 +105,7 @@ When this skill is added to a mod that already exists, do not run the steps abov
 3. Tell the user in a short summary what you found, what is missing for this workflow, and what you suggest. Ask about these together:
    - where the notes go. Suggest `llm_docs/screens/<screen>/notes.md`, unless the repository has its own place for notes about screens
    - where the state of each screen is kept, if there is no roadmap
-   - what to add from the steps above, such as a dev server, a muted launch or the hook
+   - what to add from the steps above, such as a dev server or a muted launch
    - which reference mod to compare with, if the repository does not say
 4. Add the parts of [claude-md-template.md](claude-md-template.md) that are missing to `CLAUDE.md`, at least "How to work here" and "Keeping the documents up to date", with the places that the repository uses
 

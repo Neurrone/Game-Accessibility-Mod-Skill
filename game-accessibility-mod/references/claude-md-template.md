@@ -4,9 +4,9 @@ This is a screen reader accessibility mod for <game>, <genre, single player or m
 
 ## How to work here
 
-Before the first change, even if the session began as a question, and after every compaction, read `<path to the skill>/SKILL.md` and the reference file for the current step. In summaries of a session, don't restate the skill's rules: write "read SKILL.md again" and each screen's current step.
+Before the first change, even if the session began as a question, and after every compaction, load the skill `game-accessibility:game-accessibility-mod`, and read the reference file for the current step. After a compaction, also read its `SKILL.md` again from disk, as the loaded text may be outdated. If the skill does not exist, the plugin is not installed: tell the user. In summaries of a session, don't restate the skill's rules: write "read SKILL.md again" and each screen's current step.
 
-- The main session briefs, checks, commits and talks to the user. Subagents build and review screens
+- The main session briefs, checks, commits and talks to the user. Subagents of the types `game-accessibility:mod-builder` and `game-accessibility:mod-reviewer` build and review screens
 - What is done and what is next, and which screens are reviewed: `docs/roadmap.md`
 - What the user decided, in their own words: `llm_docs/decisions.md`. It wins over the notes, the skill and the reference mods
 - Questions that were answered by assumption, only while the user said to work without them: `llm_docs/questions.md`. They are not agreed: when the user is back, ask them first

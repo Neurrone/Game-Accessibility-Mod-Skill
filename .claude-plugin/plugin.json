@@ -1,0 +1,8 @@
+{
+  "name": "game-accessibility",
+  "description": "Builds screen reader accessibility mods for games: design rules, reference mods, and subagents that build and review screens",
+  "author": { "name": "NeurronDickson Tan" },
+  "repository": "https://github.com/Neurrone/Game-Accessibility-Mod-Skill",
+  "license": "MIT",
+  "skills": ["./game-accessibility-mod"]
+}

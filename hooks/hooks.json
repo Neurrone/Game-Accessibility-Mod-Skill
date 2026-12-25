@@ -1,0 +1,16 @@
+{
+  "description": "After a compaction, reminds sessions in mods that use the skill to read it again",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if grep -qs 'game-accessibility' \"$CLAUDE_PROJECT_DIR/CLAUDE.md\"; then echo \"The context was compacted. Before going on, read these again from disk, as the summary is not enough: ${CLAUDE_PLUGIN_ROOT}/game-accessibility-mod/SKILL.md, and the file in its references folder for the current step.\"; fi"
+          }
+        ]
+      }
+    ]
+  }
+}

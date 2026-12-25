@@ -1,6 +1,6 @@
 # Screens
 
-The design rules for screens, how to keep notes about them, and how they are reviewed. The rules apply when planning, building and reviewing. Their ids are those in [review-template.md](review-template.md): a new rule gets an id in both files.
+The design rules for screens, and how to keep notes about them. Reviews are described in `SKILL.md`. The rules apply when planning, building and reviewing. Their ids are those in [review-template.md](review-template.md): a new rule gets an id in both files.
 
 ## Layout
 
@@ -119,18 +119,3 @@ Use small tables under a heading rather than one long table, and one row for ele
 - When you change code, find the rows that it can affect, also on other screens that share the code. Set them to "unchecked" and check them again
 - When the user or a reviewer finds something wrong, add a row for it before fixing it, and search the whole mod for the same fault. Keep the row afterwards: the next change is tested against it
 - When the user decides something, add it to `llm_docs/decisions.md`, link to it from the notes and correct the rows it affects
-
-## Reviews
-
-The roadmap shows each screen as not started, built or reviewed, and "reviewed" links to its `review.md`. When reviews are due is described under "Workflow" in `SKILL.md`. Screens that existed before this skill was added are shown as "before this workflow". They do not hold up new screens, but the parts that a change touches are reviewed like any other change, and the roadmap names them.
-
-- Copy [review-template.md](review-template.md) to `llm_docs/screens/<screen>/review.md`. Parts that many screens are built from, such as a dialog, a table or a list of items, get one review each in `llm_docs/systems/reviews/<part>.md`. A screen may leave out a pass A rule that a part under "Uses" answers, unless it does something differently there. The reviewer looks for that. Pass B rules are answered for every screen
-- The reviewer first makes their own list of behaviours from the reference mod's source and the game's input handlers, with a table of all keys, and writes it in the review. Only then do they look at this mod and its notes. They check whether the lists in the notes have everything on their own list, and try some rows of their own choice in the running game. Reviewing the code alone does not show what is missing, and the comparison with a reference mod is complete only after this
-- Pass A is answered from the code, and may run while another agent uses the game. Pass B is answered in the running game, after the findings of pass A are fixed. Pass A alone never makes a screen reviewed
-- Each rule has one line: its id and name, a result, and evidence, e.g. "- UI-1 One element for each row, real tables: breaks, `temple.js:21`, two buttons side by side". The results are "follows", "breaks", "accepted", "does not apply" (with the reason) and "unchecked"
-- Evidence is a place in the code for pass A, and for pass B speech copied from the speech log or a screenshot. A result without evidence counts as open
-- CODE-1, CODE-6, CODE-7 and CODE-8 are answered from a search of all code of the screen. The evidence is a list of every place in the code that the rule is about, each with its file and line and whether it is allowed, e.g. "`shop.cpp:136`, buying an item: simulated click, allowed; `shop.cpp:226`, closing: click at a written position, breaks". If there is none, say what was searched for. One example is no evidence. A use that reverse-engineering.md does not allow is "breaks", also when it works, when it is the only way found, or when a comment explains it
-- "accepted" is a "breaks" that the user agreed to, with a link to the decision about this very use. A session never accepts for the user. A broken rule is never a matter of taste
-- Fix a finding by removing what breaks the rule, not by making it work in more cases. A finding is closed by a reviewer, never by the one who fixed it
-- A screen is reviewed when every rule has an answer with evidence, and each "breaks" is fixed or accepted
-- A change to a reviewed screen sets it back to "built" in the roadmap, until a reviewer has answered the rules that the change can affect again and added a line under "Rechecked" in the review. When a shared part changes, its own review is checked again, and the screens that use it are looked at for what the change can affect

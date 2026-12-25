@@ -10,7 +10,7 @@ The goal of this skill is to produce high-quality mods for making a game accessi
 - Completeness: all screens and mechanics are covered, in order of what is most essential to play the game
 - Equivalence: the experience of playing the game matches what a sighted player gets. The mod does not expose what the player should not be aware of, such as unexplored locations. It never plays the game for the player: if they can't react well, make the information earlier, shorter or easier to repeat. Never pause, choose or act for them, and don't offer that as an option, even one that's off by default
 - Stability: screens are built from the game's own objects, and actions call the game's own code, in the ways that [reverse-engineering.md](references/reverse-engineering.md) allows. The mod never takes text or state from what the game draws, never clicks at a position that does not come from the item's own object, and never clicks to find out what is there. If no allowed way works, ask the user
-- UI: everything that the player can do on the game's own screen can be found in the tab order, not only through a hotkey. The mod's own aids, such as a map cursor or scanner, may be keys alone. Information is in the tab order or a buffer, or behind a key in the command list
+- UI: everything that the player can do on the game's own screen can be found in the tab order, not only through a hotkey. The mod's own aids, such as a map cursor or scanner, may be keys alone. Information that can only be read doesn't need a tab stop if the player can find it another way: in a review buffer, or with a key that the mod's command list shows
 - Speech: decide what to say from what a sighted player sees. Announcements are brief and put the part that varies first, e.g, "grass" rather than "plot grass". Leave out filler and routine key hints, but never leave out or reword the game's own information. Silence is a valid answer when it has one clear meaning, such as "wall" or "nothing happened". Choose the most common, least interesting case as the silent one. Silence is a fault when something changed, or when the player can't tell what it means. Queue speech by default, so that game events are not lost. A key press stops earlier speech: screen readers on Windows already do this, so the mod only needs to do it for voices it controls itself, such as a system voice
 - Visual feedback: the focused element is always visible on the screen, with the tooltip that the mod reads for it. On a map, a cursor is drawn where the accessibility cursor is
 - Restraint: add no setting, confirmation, warning, delay, key or text of the mod's own invention, see CODE-9 in [screens.md](references/screens.md). If something is dangerous, change the structure instead, such as where focus starts
@@ -22,9 +22,14 @@ The goal of this skill is to produce high-quality mods for making a game accessi
 Building a screen means reading many files and images. Done in the main session, this fills its context, and rules are lost when it is compacted.
 
 - The main session briefs, checks, commits and talks to the user. It does not build screens, nor the base of the mod in onboarding. It may change one behaviour of one existing screen directly, and hands over when that grows or needs more research than a few files
-- A builder is a subagent. It gets one screen, or two or three that share code, and writes the notes after each one. If it has open questions, it builds what does not depend on them and returns; continue the same builder after the answers. If the approach changes, start a new one
-- A reviewer is a subagent that did not build what it reviews
-- Brief each of them with a filled-in copy of [brief-template.md](references/brief-template.md)
+- A builder is a subagent of the type `game-accessibility:mod-builder`. It gets one screen, or two or three that share code, and writes the notes after each one. If it has open questions, it builds what does not depend on them and returns; continue the same builder after the answers. If the approach changes, start a new one
+- A reviewer is a subagent of the type `game-accessibility:mod-reviewer`, always a new one that did not build what it reviews
+- Both have their own instructions and read the rules themselves. Don't repeat, summarize or narrow the rules in a brief. It only has:
+  - the screens or parts, and what is wanted. For a review, also pass A, B or both, and whether it is everything or only a change, with the commit or diff
+  - the user's own words, quoted, with your interpretation marked as such
+  - the notes in `llm_docs/systems` that apply, and the reference mod
+  - whether it may use the game, and which files others are working on
+- If these types do not exist, the plugin is not installed: tell the user instead of using another type
 - Only one agent at a time uses the game, unless the user allowed [several instances](#testing). This is no reason to build in the main session: work that only needs source, such as pass A of a review, comparing with the reference mod or listing the game's input handlers, runs in parallel meanwhile
 
 ## Deciding, and asking the user
@@ -56,12 +61,22 @@ Then, for each screen or mechanic that the user names, or that is next in the ro
 2. Plan the layout from the rules in [screens.md](references/screens.md), and settle the questions as described above
 3. Build it without waiting for approval of the plan, except for open questions. If a new one comes up, ask then
 4. Test it in the running game: fill in what is expected in each situation before testing, then what was observed. Run the unit tests as well. If something fails only in the test setup, fix the setup, not the mod, and tell the user
-5. The main session sets the screen to "built" in the roadmap, and has it reviewed as described under "Reviews" in screens.md
+5. The main session sets the screen to "built" in the roadmap, and has it reviewed, see [Reviews](#reviews)
 6. Update the notes, the roadmap and the player's guide in the same commit as the change. What applies beyond this screen goes in `llm_docs/systems`, and rules that prevent a mistake from being repeated in `llm_docs/mistakes.md`
 
 Every change to what the player hears or presses is reviewed, whatever its size. For a small one, the reviewer only answers the rules that it can affect.
 
 For a question or a bug report, read the notes of the screen and the rules first, as the behaviour may be intended. If it is a fault, add a row for it to the notes, fix it, test it, and have the change reviewed like any other.
+
+## Reviews
+
+- The roadmap shows each screen as not started, built or reviewed. "Reviewed" links to its `llm_docs/screens/<screen>/review.md`. Screens that existed before this skill was added are shown as "before this workflow". They do not hold up new screens, but the parts that a change touches are reviewed like any other change, and the roadmap names them
+- Parts that many screens are built from, such as a dialog, a table or a list of items, get one review each in `llm_docs/systems/reviews/<part>.md`
+- Pass A is answered from the code, and may run while another agent uses the game. Pass B is answered in the running game, after the findings of pass A are fixed. Pass A alone never makes a screen reviewed
+- "accepted" is a broken rule that the user agreed to, with a link to the decision about this very use. A session never accepts for the user
+- A finding is closed by a reviewer, never by the one who fixed it
+- A screen is reviewed when every rule has an answer with evidence, and each broken one is fixed or accepted
+- A change to a reviewed screen sets it back to "built", until a reviewer has answered the rules that the change can affect again. When a shared part changes, its own review is checked again, and the screens that use it are looked at for what the change can affect
 
 ## Reporting to the user
 
@@ -84,11 +99,10 @@ After a compaction, read this file and the one for the current step again from d
 
 | File                                                        | Read when                                                                                                   |
 | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| [screens.md](references/screens.md)                         | before any change to a screen, however small, and before reviewing one: the design rules, notes and reviews |
+| [screens.md](references/screens.md)                         | before any change to a screen, however small: the design rules and the notes                                |
 | [reverse-engineering.md](references/reverse-engineering.md) | before reading anything from the game or activating anything in it                                          |
 | [example-mods.md](references/example-mods.md)               | before designing something that an existing mod may have solved, and before copying code                    |
 | [onboarding.md](references/onboarding.md)                   | setting up a new mod, or using this skill in a mod that already exists                                      |
 | [notes-template.md](references/notes-template.md)           | copy it for the notes of a new screen                                                                       |
-| [review-template.md](references/review-template.md)         | copy it for the review of a screen or shared part                                                           |
-| [brief-template.md](references/brief-template.md)           | copy it for the brief of a builder or reviewer                                                              |
+| [review-template.md](references/review-template.md)         | the reviewer copies it for the review of a screen or shared part                                            |
 | [claude-md-template.md](references/claude-md-template.md)   | copy it for the mod's `CLAUDE.md`                                                                           |
