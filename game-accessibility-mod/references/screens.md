@@ -26,7 +26,7 @@ The design rules for screens, and how to keep notes about them. Reviews are desc
   - Tab and Shift+Tab wrap, with a sound cue. Lists do not wrap
   - Enter on plain text does nothing and says nothing
   - Enter toggles a checkbox. Enter opens a dropdown or a setting with choices. Left / right change neither
-  - A text field starts empty when editing begins, and Escape restores the old text. In a field with several lines, Enter adds a line, and Escape leaves it and keeps the text
+  - A text field starts with the text that is already in it, with the caret at the end, and Escape restores the old text. In a field with several lines, Enter adds a line, and Escape leaves it and keeps the text
   - When a key is captured for rebinding, Escape cancels and Delete clears it
   - Escape in another tab stop goes back to the main stop first, where the screen has one
   - Every command of the mod has a key that needs no numpad, since most laptops don't have one
