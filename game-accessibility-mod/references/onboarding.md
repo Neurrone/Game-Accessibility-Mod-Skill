@@ -34,7 +34,7 @@ Ensure the tools are installed to work on the game. Look first whether another m
 
 - A decompiler such as ILSpy, or for C++ a disassembler
 - A way to inject code into the game, such as BepInEx for Unity
-- `game.props` in the mod's root, which has the game's folder, and which every script and the build take it from. It is XML that MSBuild can import. Commit a `game.props.example` that explains each value, without real paths. Look for the installed game yourself, ask the user if it is not found, and create `game.props`. It never holds secrets
+- `game.props` in the mod's root, which has the game's folder as `GameDir`, and which every script and the build take it from. It is XML that MSBuild can import. `GameDir2` is optional: another installed copy, for a second instance. Commit a `game.props.example` that explains each value, without real paths. Look for the installed game yourself, ask the user if it is not found, and create `game.props`. It never holds secrets
 - If the game can be decompiled, a `decompile.ps1` or `decompile.sh` script that writes the source to a `decompiled` folder. Run it
 - `decompiled`, `test-output` and `game.props` are ignored by Git
 
@@ -59,7 +59,7 @@ Set up the following by copying the code from the `Darkvision` mod and adapting 
    - `stop` asks the game to quit through the dev server. If it does not, end only the process that the script started, by its recorded id, never by name
    - `start` refuses if this instance is running already or its port is taken, as commands would silently go to the other game
    - If Steam starts the game again by itself, environment variables are lost: pass the settings in a file, and record the id of the last process
-   - `--instance 2` starts another copy, only in the sandbox and only if the user allowed several. Each has its own port, save folder, log and process id, and its own copy of the game's folder if the game or the mod's files need it. Port and number match those of `driver.py`
+   - `--instance 2` starts another copy, only in the sandbox and only if the user allowed several. Each has its own port, save folder, log and process id, which the script works out from the number, with the same ports as `driver.py`. It uses the folder `GameDir2` of `game.props` if that is set. Otherwise, find out whether the game can run twice from `GameDir`, and write the answer in `CLAUDE.md`. If it can't, the script copies the game to `build/instance-2/game`, which Git ignores, and keeps the copy up to date. Tell the user how much space this takes before the first copy
    - The window that has the focus keeps it, also when the game quits. Steam's window can come to the front then
 
    Try it before a test plays the game: the player's save folder is unchanged after a run, the log says that the store is cut off, the focus stays through start and quit, and if several instances are allowed, a key sent to one does not change the other
