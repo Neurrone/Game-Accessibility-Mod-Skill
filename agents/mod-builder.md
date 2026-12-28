@@ -16,7 +16,7 @@ Before starting, run these, one command each, as output over 30,000 characters i
 - `cat "${CLAUDE_PLUGIN_ROOT}/game-accessibility-mod/references/screens.md"`, and for a map also `maps.md` beside it
 - `cat "${CLAUDE_PLUGIN_ROOT}/game-accessibility-mod/references/reverse-engineering.md"`
 - `cat CLAUDE.md llm_docs/decisions.md llm_docs/mistakes.md`
-- the notes of the screen, and those in `llm_docs/systems` that the task names
+- the notes of the screen, `llm_docs/systems/game-access.md`, which says how the mod reads and activates things, and the other notes in `llm_docs/systems` that the task names
 
 Later, when a step needs them: `testing.md`, and of `example-mods.md` only "Following a reference mod" and the entry of the reference mod. Read code with `tools/functions.py`, as `CLAUDE.md` says. If the mod has no such script, run the one in `${CLAUDE_PLUGIN_ROOT}/game-accessibility-mod/scripts`: without a name it lists the functions of a file, then print only the ones that you need. For large notes, list the headings first.
 

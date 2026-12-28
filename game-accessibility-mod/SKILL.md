@@ -62,6 +62,8 @@ The shared parts and the first screen of each kind come first, as every later sc
 The other screens are built in groups of what the player uses together, such as all parts of combat, or up to five smaller screens. For the group:
 
 1. List the screens, and settle the known questions about all of them with the user as described above. For a new kind of screen, this includes the comparison with the reference mod
+   - Check that `llm_docs/systems/game-access.md` says how the mod reads and activates each kind of screen and control in the group, and how the game receives keys. Have what is missing found out as in step 5 of [onboarding.md](references/onboarding.md), also in an existing mod, and only for this group. If the mod's present way breaks a rule of [reverse-engineering.md](references/reverse-engineering.md), don't copy it: ask the user whether to change it now, or only use the right way in new screens
+   - List the states that the group needs, and have the missing ones made before it is built
 
 Then for each screen, with its last finished step in the roadmap:
 

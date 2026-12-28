@@ -107,7 +107,7 @@ From the index, plan the states and saves in `llm_docs/saves/readme.md`: as few 
 
 Then have another subagent review the inventory and this plan. It compares the index with the game's own files, and checks that every screen can be reached with the planned states. It also compares the rules that sessions added to `CLAUDE.md` with this skill.
 
-For each kind of screen and control in the inventory, find out how the mod gets its text, its state and its changes, and what activates it, following [reverse-engineering.md](reverse-engineering.md). Also find out how the game receives keys, and what depends on the mouse being over something. Try each on one real screen in the running game, and write the results in `llm_docs/systems`. Builders use these ways. If one does not fit their screen, they correct the file.
+For each kind of screen and control in the inventory, find out how the mod gets its text, its state and its changes, and what activates it, following [reverse-engineering.md](reverse-engineering.md). Also find out how the game receives keys, and what depends on the mouse being over something. Try each on one real screen in the running game, and write the results in `llm_docs/systems/game-access.md`. Builders use these ways. If one does not fit their screen, they correct the file.
 
 In all research, mark what was only read in the code as "not tried", and write "not found", with where you looked, instead of "does not exist".
 
@@ -152,6 +152,9 @@ How the mod behaves today stays, unless the task or a decision of the user says 
 
 - **A fix or small change**: read the notes if there are any. Try what the change touches before and after it, so that you know what was already different, with the cases from "Cases to try" in [testing.md](testing.md) that apply. Write down only new facts and past faults. No lists, no comparison with the reference mod, and a review only if "Changes to what was already reviewed" in `SKILL.md` asks for one
 - **A new screen, or a rebuilt one**: the workflow in `SKILL.md`, as for a new mod
-- **An audit**, only if the user asks for one: a reviewer goes through whole screens, starting with the ones used most, such as the map. A screen without notes gets its lists first. The roadmap gets one line for each screen: the date, what was tried and what was not
+- **An audit**, only if the user asks for one. It reports, and fixes nothing: the user decides what is fixed, and in which order
+  1. One reviewer checks what all screens share: how they read the game and activate things, the controls of UI-9, and the shared code. Tell the user what was found before going on, as one cause can affect every screen
+  2. Plan the states for the screens to be audited, and have the missing ones made
+  3. Reviewers go through whole screens, starting with the ones used most, such as the map. A screen without notes gets its lists first. The roadmap gets one line for each screen: the date, what was tried and what was not
 
 For a fix or a small change, something else that was wrong before is reported to the user, not fixed along the way. For a new or rebuilt screen, "No loose ends" in `SKILL.md` applies instead. Keep a screen as "before this workflow" in the roadmap until the whole screen is reviewed.
