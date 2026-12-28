@@ -2,7 +2,7 @@
 
 For a mod that already exists, go to [Mods that already exist](#mods-that-already-exist).
 
-Subagents do steps 3, 4, 5 and 7, as described under "Who does what" in `SKILL.md`, and the main session does the others. Builders also do the work that is not a screen. Finish all steps without stopping in between, except for questions that block the work.
+Builders do steps 3, 4, 5 and 7, see "Who does what" in `SKILL.md`, and the main session does the others. Finish all steps without stopping in between, except for questions that block the work.
 
 Ask these together at the start:
 
@@ -10,15 +10,13 @@ Ask these together at the start:
 - which languages the mod should support, and which comes first
 - whether missing reference mods may be cloned into sibling folders
 
-Don't ask about these, unless there is a reason to doubt one: it is a mod of our own, not a contribution to another one; it is for the keyboard only; screenshots in `llm_docs` are committed; the game may be started, and test builds installed in it. Use a community mod loader only if it lowers the effort or provides access to more community mods, and tell the user why.
+Don't ask about these, unless there is a reason to doubt one: it is a mod of our own, for the keyboard only; screenshots in `llm_docs` are committed; the game may be started, and test builds installed in it. Use a community mod loader only if it lowers the effort or gives access to more mods, and tell the user why.
 
 ## Step 1: investigate the game
 
-Have a Sonnet subagent gather the following facts, with their sources. Judge yourself from them whether the game is practical to make accessible:
+Have a Sonnet subagent gather these facts, with their sources: the game's language and engine, its mechanics, its manual and Wiki, and what could be difficult or impossible to make accessible, such as realtime elements that need very fast reactions to information that can't be spoken in time.
 
-- Information about the game: what language and engine it is written in, its mechanics, and whether elements of it could be difficult or impossible to make accessible. For example, realtime elements that require very fast reaction times where the inputs can't be communicated efficiently to the user. For example, RTS games. Find the game manual if available, as well as the game's Wiki
-
-If something could make the game impractical to make accessible, stop and tell the user before continuing.
+Judge yourself from them whether the game is practical to make accessible. If something could make it impractical, stop and tell the user before continuing.
 
 ## Step 2: setup
 
@@ -34,63 +32,87 @@ Create `docs/roadmap.md`, with the main menu, the mod options screen and the hel
 
 Ensure the tools are installed to work on the game. Look first whether another mod in the sibling folders already has them, and make a copy for this one. Ask the user before installing anything else
 
-- If the game can be decompiled (e.g, a Unity game), ensure that a decompiler like ILSpy is installed. Likewise if it is in C++, ensure that the appropriate disassemblers are installed
-- A way to inject code into the game. For example, BepInEx for Unity / C#-based games
-- If the game can be decompiled, write a `decompile.ps1` or `decompile.sh` script that takes the game's install path from a `.env` file and run the script. The script should decompile the game's source to a `decompiled` folder. `decompiled` and `.env` must never be committed
+- A decompiler such as ILSpy, or for C++ a disassembler
+- A way to inject code into the game, such as BepInEx for Unity
+- `game.props` in the mod's root, which has the game's folder, and which every script and the build take it from. It is XML that MSBuild can import. Commit a `game.props.example` that explains each value, without real paths. Look for the installed game yourself, ask the user if it is not found, and create `game.props`. It never holds secrets
+- If the game can be decompiled, a `decompile.ps1` or `decompile.sh` script that writes the source to a `decompiled` folder. Run it
+- `decompiled`, `test-output` and `game.props` are ignored by Git
 
 ## Step 3: launch script
 
-Read how the grimdark entry in [example-mods.md](example-mods.md) does this before designing it. Write a launch script that launches the game on the normal desktop so it doesn't take keyboard focus or bring its window to the front. Check that this holds for the whole startup, not only once the game has loaded, as the window can come to the front for a moment when it is created
+Read how the grimdark entry in [example-mods.md](example-mods.md) does this before designing it. Write a launch script that launches the game on the normal desktop so it doesn't take keyboard focus or bring its window to the front. Check that this holds for the whole startup, also at the moment when the window is created
 
 ## Step 4: Initialization
 
 Set up the following by copying the code from the `Darkvision` mod and adapting it to the game (see "Reusing code" in [example-mods.md](example-mods.md)). Where an item names `soc-access` instead, port its behaviour onto the code from Darkvision, since the two mods have different versions of the graph UI and input code. Remove what CODE-9 in [screens.md](screens.md) does not allow from the copied code:
 
-1. Dev server with hot reloading, and the ability to mute / unmute the game without restarting the game (muting is from `soc-access`). The dev server should also be enabled via a mod setting, which should be set for this user so they can start the game and you can debug later if needed. The dev server should be off by default for new installs, and never exposed through the mod options screen. Its helper for keys names the control that must have focus, and refuses to press if another one has it
-2. Add an option to the launch script to launch it muted (i.e, it does not send screen reader speech or play sounds or music) and always use it when you are testing the game. Watch out for changes in volume or video playback that could bypass the mute. The same option uses a separate save folder if possible, and cuts the game off from achievements, statistics and cloud saves, before anything is played by a script
+1. Dev server with hot reloading, and the ability to mute / unmute the game without restarting the game (muting is from `soc-access`). It is enabled via a mod setting, which is off by default for new installs and never shown in the mod options screen. Set it for this user, so that they can start the game and you can debug later. The first lines of [driver.py](../scripts/driver.py) describe the routes that it needs:
+   - `/ready` takes its answer from the game's own state: its loader, loading screen, transitions and animations that block input. The game is ready only when this has held for two frames
+   - Try every kind of key once, including digits. In Unity, `Enum.TryParse` to a `KeyCode` also accepts numbers, so `1` becomes key code 1 without an error and nothing is pressed. Turn `0` to `9` into `Alpha0` to `Alpha9` first, and refuse other numbers
+   - Copy driver.py into the mod as `tools/driver.py`. It brings the game into a state, moves the focus, presses keys, waits and checks, and prints what was spoken. It is a starting point: adapt it, or write another script if it does not suit the game. Copy [functions.py](../scripts/functions.py) as well, which prints single functions of a large code file, and try it on the game's code. If the names there include the class, as Ghidra's `Game_Shop__Buy` does, let the mod's copy also accept the last part, `Buy`
+   - States for testing, in `tools/states.txt`. First write two that the others build on: `title`, which returns to the main menu from any screen, and `load`, which loads a save of `llm_docs/saves`. If the game cannot do this while it runs, they restart it. The other states add what the save does not keep, such as the party, by calling the game's functions instead of playing, and open a screen. Each ends with checks that fail in a wrong save. Builders and testers add the states that they need
+2. Complete the launch script:
+   - `start`, `stop` and `restart`. `start` installs the mod and starts the game. It returns only when `/ready` answers from the process that it started, or says why not, such as that the game closed, and where its log is
+   - `start` and `restart` need either `--enable-sandbox` or `--disable-sandbox`, and stop with an error without one. Tests always use `--enable-sandbox`. `--disable-sandbox` uses the player's own saves and account, only when the user asks for it
+   - In the sandbox, saves, settings and logs go to a folder of the mod, and the game is cut off from Steam or any other store before its own code runs, so that achievements, statistics and cloud saves do not reach the player's account. Separate saves alone don't do this. If either cannot be set up, the game does not start. If the game does not run without the store, ask the user
+   - `--muted`: no screen reader speech, sounds or music. Always use it for tests. Watch out for changes in volume or video playback that could bypass it
+   - `stop` asks the game to quit through the dev server. If it does not, end only the process that the script started, by its recorded id, never by name
+   - `start` refuses if this instance is running already or its port is taken, as commands would silently go to the other game
+   - If Steam starts the game again by itself, environment variables are lost: pass the settings in a file, and record the id of the last process
+   - `--instance 2` starts another copy, only in the sandbox and only if the user allowed several. Each has its own port, save folder, log and process id, and its own copy of the game's folder if the game or the mod's files need it. Port and number match those of `driver.py`
+   - The window that has the focus keeps it, also when the game quits. Steam's window can come to the front then
+
+   Try it before a test plays the game: the player's save folder is unchanged after a run, the log says that the store is cut off, the focus stays through start and quit, and if several instances are allowed, a key sent to one does not change the other
 3. Graph UI framework and exposing the UI via the dev server, with the review buffers (from `soc-access`)
 4. Prism integration. Let Prism detect the screen reader by itself. Do not rely on screen reader support built into the engine, such as Godot's AccessKit integration, and make sure that it does not speak at the same time as the mod
 5. Internationalization
 6. Command rebinding
 7. Context-sensitive help (from `soc-access`)
-8. Mod options screen that looks like and integrates with the game's own UI to configure settings, starting with command rebinding (the settings are from Darkvision, adding them to the game's own UI is from `soc-access`). On every screen that has an "Options" button for opening the game options, have a "Mod options" button next to it that opens a separate options screen for mod options. No separate hotkey is needed to open this mod options screen. Ensure that this extra button renders fine visually. For future screens that require this, add a subtask for it in the screen inventory
+8. Mod options screen that looks like and integrates with the game's own UI, starting with command rebinding (the settings are from Darkvision, adding them to the game's own UI is from `soc-access`). It is opened by a "Mod options" button next to the "Options" button of the game, on every screen that has one, and by no hotkey. Check that the button looks right. For screens built later, add this as a subtask in the inventory
 9. A command to turn the whole mod off and back on without restarting the game (from `soc-access`). While it is off, the game's keyboard and mouse input work as if the mod were not installed
-10. The behaviour of controls as in UI-9 of [screens.md](screens.md). For wrapping with Tab, play a suitable sound cue from the game
+10. The behaviour of controls as in UI-9 of [screens.md](screens.md). For wrapping with Tab, play a suitable sound cue from the game. Compare each kind of control with the reference mod first, including what Enter, Space, Escape, Delete and left / right do and what is said for a disabled or empty one, and ask the user about differences in one go. Then go through "Cases to try" in [testing.md](testing.md) for each kind, and have them reviewed before building more screens, as every screen copies their faults
 11. Make the main menu accessible, following the workflow in `SKILL.md`. It is reviewed together with the mod options screen and the help
-12. The mod version should be set as a constant, e.g in the build config. On startup, it says "<mod name> <version> ready", with the version starting from `0.1.0` initially
-13. A `deploy.ps1` or `deploy.sh` script that compiles the mod and copies the build output to the game. Account for the game running
-14. A `test.ps1` or `test.sh` script for running tests
+12. On startup, the mod says "<mod name> <version> ready". The version is a constant in one place, and starts with `0.1.0`
+13. A `deploy` script that compiles the mod and copies it to the game, also while the game is running, and a `test` script for the unit tests
 
-At the end of this step, you should be able to use the dev server to agentically interact with the game: inspect the UI, simulate input and hot reload. The user should hear the mod ready message at startup and can use the main menu and the mod options screen with their screen reader
+At the end of this step, the user hears the mod ready message at startup, and can use the main menu and the mod options screen with their screen reader.
+
+### Development tools
+
+Before step 5, try each of these in the running game, twice in a row:
+
+- Move the focus directly to a control of the graph UI by its id or name, without pressing Tab or arrow keys to get there. Then send the key to try, such as Enter on a button or Right on a slider, through the mod's normal input handling. This also works for entries of a long list that are not visible. If no control matches, or several do, it stops with an error that lists the similar ones
+- Wait until the game is ready, or until a condition is true, instead of for a fixed time. A timeout says what was missing
+- Bring the game into a named state from any other, and check that it is the right one
+- An unknown key, command or option gives an error
+
+If the game makes one of these impossible, write the reason and what is used instead under "Commands" in `CLAUDE.md`, and tell the user.
 
 ## Step 5: screen inventory
 
-- Use the decompiled code, if available, to inventory the screens that the game has, starting from the ones that will be needed first like the main menu and options screens. For screens, ensure that different modes like overlays, tabs, tooltips and events are also included. For a control that switches between states, list every state by name from the code, e.g, "network display: hidden, faint, bright" rather than "show the network"
+- Inventory the screens that the game has from its code, starting with the ones that are needed first. Include modes such as overlays, tabs, tooltips and events. For a control that switches between states, list every state by name from the code, e.g, "network display: hidden, faint, bright" rather than "show the network"
 - Use the dev server to visit each screen it can reach and take a screenshot, including one for each state of its switching controls. Mark the rest as not yet seen
-- For the screen inventory, save screenshots and other relevant info that you find (e.g, notes about mechanics or references to decompiled code) in `llm_docs/screens`, one `notes.md` for each screen, copied from [notes-template.md](notes-template.md) and filled in as described in [screens.md](screens.md). Its checks are filled in when the screen is made accessible. The notes of one screen are written before going on to the next
-- Create additional folders in `llm_docs` if needed for game systems that span multiple screens or to make future reverse engineering easier
-- Create a `llm_docs/saves` folder, which contains game saves for conveniently loading the game at various state points. These save files are committed to the repo. For example, just before a battle, victory or defeat. Add a `llm_docs/saves/readme.md` file which serves to index the saves. Before committing a save, check it and its file name for personal data, such as a Steam ID, account name or the path of the user's folder. Remove it if the game still loads the save, otherwise don't commit that save and tell the user
+- Save the screenshots and what you find, such as mechanics or places in the code, in `llm_docs/screens`, with one `notes.md` for each screen, copied from [notes-template.md](notes-template.md). Its lists are filled in when the screen is made accessible. Write the notes of one screen before going on to the next. What several screens share goes in `llm_docs/systems`
+- Commit saves for reaching important points, such as just before a battle, victory or defeat, in `llm_docs/saves`, with an index in its `readme.md`. Before committing a save, check it and its file name for personal data, such as a Steam ID, account name or the path of the user's folder. Remove it if the game still loads the save, otherwise don't commit that save and tell the user
 
 Delegate to subagents, with each inventorying at most 5 screens at a time.
 
 Write an index in `llm_docs/screens/README.md` that lists every state of every screen from the code, each with its screenshot or the concrete reason why there is none. The inventory is complete when no row lacks both, not when the subagents say so.
 
-Then, review the inventory adversarially with another subagent, which compares the index with the game's own files. It also compares the rules that sessions added to `CLAUDE.md` with this skill.
+Then have another subagent review the inventory, which compares the index with the game's own files. It also compares the rules that sessions added to `CLAUDE.md` with this skill.
 
 Fill in the reference mods in `CLAUDE.md`, from "Which mod for what" in [example-mods.md](example-mods.md).
 
 ## Step 6: roadmap
 
-Add the screens of the inventory to `docs/roadmap.md`, to keep track of the work that needs to be done to make the game accessible, use task list syntax to keep track of unfinished items. For screens, use the same name as the `llm_docs/screens` folder, linking each screen to its associated `notes.md`. Each screen has its state, see "Reviews" in `SKILL.md`. If it is difficult to get to a specific screen directly via the REPL, have this noted as a planned task when it is time to work on the screen in the roadmap and also plan to create a save file for it.
-
-For example, the main screen of a game with a map may require reading the map, moving units, providing orders etc. These subtasks should be in that screen's `notes.md`
+Add the screens of the inventory to `docs/roadmap.md` as a task list. Each has the name of its folder in `llm_docs/screens`, a link to its `notes.md`, and its state, see "Reviews" in `SKILL.md`. If a screen is difficult to reach directly, plan a state and a save for it there. Subtasks, such as reading the map, moving units and giving orders on a main screen, go in that screen's `notes.md`
 
 ## Step 7: documentation
 
 Set up building of docs with `mdbook` by referencing `soc-access`
 
-- Start with the readme, intro, getting started and installation pages. The installation page should mention how to perform a manual install
-- GitHub workflow for publishing documentation
+- Start with the readme, intro, getting started and installation pages, including how to install by hand
+- GitHub workflow for publishing it
 
 ## Step 8: check
 
@@ -101,27 +123,25 @@ Before saying that onboarding is finished, go through all steps above, and name 
 When this skill is added to a mod that already exists, do not run the steps above or rearrange its documents. Before the first change:
 
 1. Read `CLAUDE.md`, `AGENTS.md`, the documentation and recent commits. Find where the repository already keeps the same knowledge, such as a list of keys, decisions of the owner, notes about the game, a roadmap, or a list of known issues
-2. Find out how to build, install, start and test the mod, whether there is a dev server or another way to send keys and read what was spoken, and whether tests can run without touching the player's saves
+2. Find out how to build, install, start and test the mod. Check which of the tools under [Development tools](#development-tools) it has, by trying them with the mod's own scripts, not only by looking for files. Also check whether the game's code can be searched, and whether tests run muted, without taking the focus, and without touching the player's saves or their Steam account
 3. Tell the user in a short summary what you found, what is missing for this workflow, and what you suggest. Ask about these together:
    - where the notes go. Suggest `llm_docs/screens/<screen>/notes.md`, unless the repository has its own place for notes about screens
    - where the state of each screen is kept, if there is no roadmap
-   - what to add from the steps above, such as a dev server or a muted launch
+   - which of the missing development tools to add: what adding each would take, and what you recommend for the task at hand
    - which reference mod to compare with, if the repository does not say
-4. Add the parts of [claude-md-template.md](claude-md-template.md) that are missing to `CLAUDE.md`, at least "How to work here" and "Keeping the documents up to date", with the places that the repository uses
+4. Add only the development tools that the user agrees to, before the other work, as in step 4 above and in a commit of their own. Write the answer in `llm_docs/decisions.md`, and which tools the mod has under "Commands" in `CLAUDE.md`. Don't ask again unless something changes
+5. Leave an existing `.env` and the scripts that use it as they are, unless the user wants `game.props` instead. Have Git ignore `test-output`, and add the parts of [claude-md-template.md](claude-md-template.md) that are missing to `CLAUDE.md`, at least "How to work here" and "Keeping the documents up to date", with the places that the repository uses
 
 Link to existing documents instead of copying them: if there is already a table of keys or a list of decisions, "From" in the notes can name it, and "Decisions" is a link. Where a document and the running mod disagree, tell the user. Decisions of the owner in existing documents count as the user's decisions.
 
 If the repository's own rules conflict with this skill, follow those that the user decided. Any other, such as one that an earlier session wrote, goes to the user, and this skill applies until they answer.
 
-### Screens without checks
+### How much to do
 
-Do not stop to write checks for the whole mod, and do not write rows from the mod's code to make a screen look complete. When you work on a screen that has none, or whose review does not answer the rules in [review-template.md](review-template.md):
+How the mod behaves today stays, unless the task or a decision of the user says otherwise. Players are used to it. For a new screen or an audit, if the reference mod or a rule of this skill differs from it, ask the user which one is right. For a small change, only mention a difference that you noticed. Before treating a document's rule as the user's decision, check that it was the user who made it.
 
-1. Copy the "Checks" and "Decisions" sections from [notes-template.md](notes-template.md) to its notes, with everything left at "unchecked"
-2. Fill the lists for the parts that your change touches, and for what shares code with them. Take what is expected from the game and the reference mod, as for a new screen
-3. Test these before the change too, so that you know what was already different. Something that was wrong before and is not part of the task is reported to the user, not fixed along the way
-4. Keep the screen as "before this workflow" in the roadmap until the whole screen is reviewed, and name the parts that were
+- **A fix or small change**: read the notes if there are any. Try what the change touches before and after it, so that you know what was already different, with the cases from "Cases to try" in [testing.md](testing.md) that apply. Write down only new facts and past faults. No lists, no comparison with the reference mod, and a review only if "Changes to what was already reviewed" in `SKILL.md` asks for one
+- **A new screen, or a rebuilt one**: the workflow in `SKILL.md`, as for a new mod
+- **An audit**, only if the user asks for one: a reviewer goes through whole screens, starting with the ones used most, such as the map. A screen without notes gets its lists first. The roadmap gets one line for each screen: the date, what was tried and what was not
 
-Players are used to how an existing screen behaves. If what is expected according to the reference mod differs from what the mod does today, ask the user which one is right.
-
-Offer the user to check whole screens as separate work, starting with the ones used most, such as the map.
+For a fix or a small change, something else that was wrong before is reported to the user, not fixed along the way. For a new or rebuilt screen, "No loose ends" in `SKILL.md` applies instead. Keep a screen as "before this workflow" in the roadmap until the whole screen is reviewed.

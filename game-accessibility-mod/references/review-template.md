@@ -11,6 +11,12 @@ The rules are in the skill's `references/screens.md` and `references/reverse-eng
 
 <Behaviours and keys from the reference mod's source and the game's input handlers, written before looking at the mod>
 
+## Findings
+
+One line for each. The cause is filled in by whoever fixes it: not considered, seen or known but left, rule not followed, reference mod not compared, wrong belief about the game, or an earlier change.
+
+- <Rule>, <blocks or tidiness>, <confirmed in the game or only read in the code>: <what the player does, hears now, and should hear>. Cause: . Closed: <date and evidence>
+
 ## Pass A: from the code
 
 - UI-1 One element for each row, real tables: unchecked,
@@ -25,7 +31,7 @@ The rules are in the skill's `references/screens.md` and `references/reverse-eng
 - CODE-1 First allowed way for every action, with the list: unchecked,
 - CODE-2 No state of the game kept where it can become stale: unchecked,
 - CODE-3 Shared code, no duplication, no long files, unit tests: unchecked,
-- CODE-4 Multiplayer: unchecked,
+- CODE-4 Multiplayer (only if the game has it): unchecked,
 - CODE-5 No scans of the whole scene, destroyed objects never used: unchecked,
 - CODE-6 Clicks and the mouse position, with the list: unchecked,
 - CODE-7 Nothing taken from what the game draws, with the source of every text: unchecked,
@@ -33,6 +39,8 @@ The rules are in the skill's `references/screens.md` and `references/reverse-eng
 - CODE-9 Nothing invented: unchecked,
 
 ## Pass B: in the running game
+
+PLAY-12 and PLAY-15 are answered once for each batch, in one of its reviews. The others link to it.
 
 - PLAY-1 Everything is reachable, in each mode, tab and overlay: unchecked,
 - PLAY-2 Nothing is read that the player may not know: unchecked,

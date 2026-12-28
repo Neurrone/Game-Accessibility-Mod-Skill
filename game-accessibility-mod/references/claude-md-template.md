@@ -6,13 +6,14 @@ This is a screen reader accessibility mod for <game>, <genre, single player or m
 
 Before the first change, even if the session began as a question, and after every compaction, load the skill `game-accessibility:game-accessibility-mod`, and read the reference file for the current step. After a compaction, also read its `SKILL.md` again from disk, as the loaded text may be outdated. If the skill does not exist, the plugin is not installed: tell the user. In summaries of a session, don't restate the skill's rules: write "read SKILL.md again" and each screen's current step.
 
-- The main session briefs, checks, commits and talks to the user. Subagents of the types `game-accessibility:mod-builder` and `game-accessibility:mod-reviewer` build and review screens
+- The main session briefs, checks and talks to the user. Subagents of the types `game-accessibility:mod-builder`, `mod-tester` and `mod-reviewer` build, test and review screens, one after the other
 - What is done and what is next, and which screens are reviewed: `docs/roadmap.md`
 - What the user decided, in their own words: `llm_docs/decisions.md`. It wins over the notes, the skill and the reference mods
 - Questions that were answered by assumption, only while the user said to work without them: `llm_docs/questions.md`. They are not agreed: when the user is back, ask them first
 - Mistakes of earlier sessions and how to avoid them: `llm_docs/mistakes.md`. Read it before starting
 - What is known about each screen: `llm_docs/screens/<screen>/notes.md`. Things that several screens share: `llm_docs/systems`
-- Saves for testing: `llm_docs/saves/readme.md`. Load one instead of staging the state again
+- States for testing: `tools/states.txt`, with the saves described in `llm_docs/saves/readme.md`. Use one instead of staging the state again, and add one when a state took effort to reach
+- Recorded speech of tests: `test-output/<screen>.md`, not committed
 - Player's guide: `docs_src/`
 - Commit as needed, without asking and without pushing. Changes to the skill are never committed, and only made if the user asks for them
 
@@ -26,9 +27,12 @@ Before the first change, even if the session began as a question, and after ever
 
 ## Commands
 
-- <Decompiling: script, where the source is. `decompiled` and `.env` are never committed>
-- <Test run: launch script, muted, with the sandbox>
-- <Dev server: address, routes, and the key helper that names the control that must have focus>
+- <Decompiling: script, where the source is. The game's folder is in `game.props`. Neither is committed>
+- <Test run: launch script with `start --enable-sandbox --muted`, `stop` and `restart`. `--disable-sandbox` uses the player's own saves and account, only when the user asks for it>
+- <Dev server: address and routes>
+- <Driving the game: `tools/driver.py`, with an example>
+- Development tools: <which of those in the skill's `references/onboarding.md` work, which are missing and why, and which the user declined, with the date>
+- Reading code: `python tools/functions.py <file>` lists its functions, `<file> <name>` prints one, `<folder> "find:<text>"` says in which functions a text is. List first, then print only the functions that you need. Of one over 250 lines it prints an outline: read only the parts that matter
 - <Unit tests>
 - <Installing the mod for playing. Do this yourself after testing>
 - A running game can be live reloaded without asking. <How. When a restart is needed instead>
@@ -55,9 +59,7 @@ Before the first change, even if the session began as a question, and after ever
 
 In the same commit as the change:
 
-- Read a screen's `notes.md` before changing it. Update its lists and situations, and check the rows again that the change can affect
-- A change to what the player hears or presses sets the screen back to "built" in the roadmap, until a reviewer has checked the affected rules
-- Facts about a screen go in its notes, facts that several screens share in `llm_docs/systems`. Correct notes that turned out to be wrong, and mark what is only known from the code as "not seen"
-- When the user decides something, add their words to `llm_docs/decisions.md` and remove the question from `llm_docs/questions.md`
-- When the user corrects you, or a wrong assumption cost time, add the rule to `llm_docs/mistakes.md`
-- When a state took effort to reach, save it in `llm_docs/saves`
+- A screen's `notes.md`: read it before changing the screen, correct what turned out to be wrong, and mark what is only known from the code as "not seen". What is odd, not tried or put off goes under "Open" at once. Facts that several screens share go in `llm_docs/systems`
+- `docs/roadmap.md`: a change that needs its own review, see "Reviews" in the skill, sets the screen back to "built" until it is done
+- `llm_docs/decisions.md`: the user's words when they decide something. Remove the question from `llm_docs/questions.md`
+- `llm_docs/mistakes.md`: a rule when the user corrects you, or a wrong assumption cost time

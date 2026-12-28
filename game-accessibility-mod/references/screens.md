@@ -44,78 +44,33 @@ The design rules for screens, and how to keep notes about them. Reviews are desc
 
 ## Behaviour
 
-These are checked in the running game. The builder tries each one that applies before the screen counts as built, and the reviewer tries them again.
+These are checked in the running game. The tester tries each one that applies before the screen counts as tested. The reviewer answers them from the recorded speech and from tests of its own.
 
 - **PLAY-1** Every element in the screenshots and the game's code is reachable, including each mode, tab and overlay. Elements that the game shows only in some situations are reachable whenever it shows them, and not otherwise
 - **PLAY-2** Nothing is read that the player may not know. Before working on a map or anything else with hidden information, write down the game's visibility rules in `llm_docs/systems`: what the player sees now, what they remember from earlier, and what is never shown
-- **PLAY-3** The layout was gone through as a player does, with Tab, Shift+Tab, arrows and jumps between regions
+- **PLAY-3** The layout was gone through completely as a player does, with Tab, Shift+Tab, arrows and jumps between regions, not only by moving the focus directly. Every control can be reached that way, in an order that makes sense
 - **PLAY-4** Speech is brief, what varies comes first, and nothing of the game is left out or reworded. The full text is read by itself, never only in a buffer
-- **PLAY-5** Every control and key did what it says. Actions changed the game's state, not only what was spoken. If activating a control did something but says nothing, the test has failed, even if the action worked. Silence has one clear meaning, see "Speech" in `SKILL.md`
+- **PLAY-5** Every control and key did what it says. Actions changed the game's state, not only what was spoken. If activating a control did something but says nothing, the test has failed, even if the action worked. Silence has one clear meaning, see "Speech" in `SKILL.md`. This includes the game's own keys that still work while the mod is on: their result is spoken, unless the user agreed to silence
 - **PLAY-6** Events are narrated, once. If an event leaves a state that affects decisions, it is also said wherever the player meets it: under the cursor, in the scanner and along a planned path, as the reference mod presents similar states. If the state covers an area, PLAY-11 applies to it as well
-- **PLAY-7** The same thing is read the same way however the player gets to it: by moving, jumping, Tab and Shift+Tab, and closing a menu over it. Use one function for the text, and compare the speech of each way after every change to it
-- **PLAY-8** Every control that switches between states was activated until it was back at its first state, with the control and with the game's key for it, and each state was spoken
+- **PLAY-7** The same thing is read the same way however the player gets to it. Use one function for the text
+- **PLAY-8** A control that switches between states speaks each one, until it is back at the first, with the control and with the game's key for it
 - **PLAY-9** Focus is in a sensible place after opening, closing and reopening the screen, and after an action that removes the focused element, with no errors in the log
 - **PLAY-10** The focused element is scrolled into view, its tooltip is shown, and the map cursor is drawn
-- **PLAY-11** Ranges and areas on a map are announced as the user chose, see [below](#ranges-and-areas-on-a-map)
-- **PLAY-12** Each setting was changed by itself from the defaults, in the options screen with the keyboard, and its effect was heard. Turning on several together from a script hides the ones that do nothing by themselves. A setting may depend on another only if its label or tooltip says so, or if it is unavailable while it has no effect. When adding to an existing setting, reconsider the whole setting instead of adding another beside it
+- **PLAY-11** Ranges and areas on a map are announced as the user chose, see [maps.md](maps.md)
+- **PLAY-12** Each setting has an effect that is heard when it alone is changed from the defaults. A setting may depend on another only if its label or tooltip says so, or if it is unavailable while it has no effect. When adding to an existing setting, reconsider the whole setting instead of adding another beside it
 - **PLAY-13** Every key named in a hint, tutorial, mod note or the guide was pressed and did what the text says. The guide matches the mod. A key in the game's input map may have no code that handles it: do not mention it, and do not add it as a command without asking
 - **PLAY-14** Every feature and key of the reference mod behaves the same way here, cannot apply to this game, or differs by a rule of this file, by a fact about the game with its source, or in a way that the user agreed to. "Not yet" needs their agreement
-- **PLAY-15** Going from the main menu into a game and back several times, through the game's own menus with the keyboard, causes no crash or errors
+- **PLAY-15** Going from the main menu into a game and back several times causes no crash or errors
 - **PLAY-16** The player stays in control. The mod never pauses, chooses or acts for them. A key that reads moves nothing. The cursor moves only when the player pressed a key for moving or jumping, when the reference mod moves it, such as at the start of a unit's turn, or when what it was on is gone. Escape never causes a loss that can't be undone, and does not quit the game: where it would, it does nothing, and the visible control remains
-
-### Ranges and areas on a map
-
-List every range and area that the game draws, such as movement, sensor or supply range, territory, dangerous ground and fog, with when it is shown.
-
-- Before building the map, ask the user for each one whether it is announced when the cursor crosses its edge, on every tile, or only with a key. Give an example of what is heard each way, and what the reference mod does. See `rotp-access` in [example-mods.md](example-mods.md) for announcing edges
-- It does not matter how the cursor got to the tile
-- Name it. "In range" alone does not tell the player which range is meant
-- If it is visually hidden (togglable by the player), say nothing about it while it is hidden
-- Provide a key that says which ones the current tile is in, e.g, the key for coordinates
-- If one range always contains the other, treat them as bands and only say the band, e.g, "in range", "in range with reserve fuel tanks", "out of range". Check this in the code and in a running game, as ranges that look nested may only overlap. If they overlap, say each one, and use a single phrase when both edges are crossed in the same move
-- Before testing, list from the game's data which kinds of tile lie on each side of the range's edge: explored, remembered, unexplored and the edge of the map. Cross each kind in both directions while the range is shown, and check the speech against the game's data
-- A range can also change while the cursor stays still, e.g, its display is switched, a ship moves or a turn ends. Check what the player hears when they return to the map
 
 ## Notes
 
-Each screen has a `llm_docs/screens/<screen>/notes.md`, copied from [notes-template.md](notes-template.md). It holds what is known about the game's screen, and "Checks", which show what was compared and tested. Read it before changing the screen. Anything unchecked or missing in it means that nobody knows whether that part is right, even if the roadmap says that the screen is reviewed. The status of a step is "done" with the date, or "unchecked" with what is missing. A check from before the last change that affects it does not count.
+Each screen has a `llm_docs/screens/<screen>/notes.md`, copied from [notes-template.md](notes-template.md), which says what goes in each list. It is for what a later session needs to know: facts about the game's screen, how to reach its states, and what is open. Read it before changing the screen. Write notes only for screens that are being worked on, and keep them short.
 
-Examples of rows:
-
-```markdown
-Elements
-| Rename button | planet is the player's, mouse over it | `planet_label.gd`, `map.png` | Tab to Tile |
-
-Game's input
-| F9 | station size, `keybinds.gd:12` | the game's own key; button in Display | yes |
-
-Reference mod
-| Range words | said when the edge is crossed, `GalaxyMap.java:586` | the same, for three ranges | same |
-
-Situations
-| Toggle Network, Enter from hidden | "faint"; lines drawn faintly | `network_indicators.gd`, `ALPHA_STEPS`; `network_faint.png` | "faint"; `alpha_step` 1 | 2026-12-23, game |
-| Cursor steps onto an unexplored tile, network shown | "outside your network" | rotp-access `GalaxyMap.java`, `landed` | | unchecked |
-```
-
-**Elements, Game's input, Reference mod**
-
-- Make these lists from the screenshots, the game's code and the reference mod's source, before looking at what the mod has and before writing code. Then fill in the mod's side. An empty cell is something missing
-- The game's input includes every handler for clicks, drags, hovering and keys, also of objects on a map, not only buttons. A handler without a command of the mod is a missing feature, unless there is a reason
-- **Status** of a reference mod's item is "same", "not applicable" with the reason, "by rule" with the rule or the fact about the game that decided, "agreed" with a link to the decision, or "ask". There is no other. Include keys that it leaves unused on purpose
-
-**Situations**
-
-- One row for each. Go through the lists above: every element, handler and feature needs its situations, such as nothing there, one thing, several things, an enemy, something selected, a repeated press, and the limits. Add events, edges of ranges, and each way of reaching the same thing
-- Every state of a control that switches between states has its own row, with the place in the code that defines it and a screenshot. Take the states from the code and the game's texts, not from the control's picture, which can be the same for several states. A control that only changes how something looks is not an exception
-- **Expected**: what is heard, and for an action also what changes in the game. Fill this in before testing. "Nothing" is an answer that needs a source like any other. If what was observed differs, leave both in the row and tell the user. Do not change what was expected to match
-- **From**: the reference mod or the game's code with the file, a screenshot, or "user" with the date. The mod's own code is not a source: a test that only confirms what was implemented does not show that it is the right behaviour
-- **Observed**: speech copied from the speech log, and the game's state read from the game, not from memory and not from the mod's code
-- **Checked**: the date, and "game" or "unit test". "unchecked" until then. A unit test does not replace a check in the game where one is possible
-
-Use small tables under a heading rather than one long table, and one row for elements that would only repeat each other, such as 20 buttons of the same kind. If a file gets too long to read at once, move a list to its own file in the same folder and link to it.
-
-**Keeping them up to date**
-
-- When you change code, find the rows that it can affect, also on other screens that share the code. Set them to "unchecked" and check them again
-- When the user or a reviewer finds something wrong, add a row for it before fixing it, and search the whole mod for the same fault. Keep the row afterwards: the next change is tested against it
-- When the user decides something, add it to `llm_docs/decisions.md`, link to it from the notes and correct the rows it affects
+- Wrong notes were believed and copied into code and the guide, so each fact names its source: "seen in game", "code" with the file and line, or "guess". A guess is also listed under "Open". If a fact was only tried with one kind of unit or item, say which
+- Make the lists **Elements**, **Game's input** and **Reference mod** from the screenshots, the game's code and the reference mod's source, before looking at what the mod has and before writing the code for that part of the screen. Then fill in the mod's side. An empty cell is something missing
+- **Reference mod** is filled in for the first screen of each kind, and for audits. A later screen of that kind follows the first one. The status of an item is "same", "not applicable" with the reason, "by rule" with the rule or the fact about the game that decided, "agreed" with a link to the decision, or "ask". There is no other
+- **Open** is described under "No loose ends" in `SKILL.md`. Remove a row when it is settled
+- When the user or a reviewer finds something wrong, add a row under "Situations and past faults" before fixing it, and search the whole mod for the same fault
+- When you change code, try the cases again that it can affect, also on other screens that share the code
+- Notes in an older form, with a table of steps under "Checks", are not converted. Don't rely on a row there that says "done": check it when it matters

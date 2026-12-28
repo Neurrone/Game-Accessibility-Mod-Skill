@@ -3,7 +3,7 @@
 A [Claude Code](https://code.claude.com/docs) plugin for building mods that make games playable with a screen reader. It contains:
 
 - the skill `game-accessibility-mod`: design rules, a workflow, and pointers to how existing accessibility mods solve common problems
-- two subagents: `mod-builder` builds screens, and `mod-reviewer` checks them against the rules
+- four subagents: `mod-builder` builds a screen, `mod-tester` tests and fixes it in the game, `mod-reviewer` checks it against the rules, and `mod-researcher` writes the notes first if a screen is too large for one builder
 - a hook that reminds Claude to read the skill again after a conversation was compacted
 
 ## Installation

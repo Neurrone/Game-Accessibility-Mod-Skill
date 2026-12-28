@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "if grep -qs 'game-accessibility' \"$CLAUDE_PROJECT_DIR/CLAUDE.md\"; then echo \"The context was compacted. Before going on, read these again from disk, as the summary is not enough: ${CLAUDE_PLUGIN_ROOT}/game-accessibility-mod/SKILL.md, and the file in its references folder for the current step.\"; fi"
+            "command": "if grep -qs 'game-accessibility' \"$CLAUDE_PROJECT_DIR/CLAUDE.md\"; then echo \"The context was compacted. If you are a subagent, do what your instructions say under Reading. In the main session, read these again from disk before going on, as the summary is not enough: ${CLAUDE_PLUGIN_ROOT}/game-accessibility-mod/SKILL.md, and the file in its references folder for the current step.\"; fi"
           }
         ]
       }
