@@ -16,6 +16,8 @@ Don't ask about these, unless there is a reason to doubt one: it is a mod of our
 
 Have a Sonnet subagent gather these facts, with their sources: the game's language and engine, its mechanics, its manual and Wiki, and what could be difficult or impossible to make accessible, such as realtime elements that need very fast reactions to information that can't be spoken in time.
 
+Also whether an official way of modding exists, or which existing community modding or reverse engineering efforts can be used.
+
 Also how a state can be set up for testing: debug commands or cheats, where saves are and whether they can be edited, and the functions that load a save, give items, or start a battle or event.
 
 Judge yourself from them whether the game is practical to make accessible. If something could make it impractical, stop and tell the user before continuing.
@@ -104,6 +106,10 @@ Write an index in `llm_docs/screens/README.md` that lists every state of every s
 From the index, plan the states and saves in `llm_docs/saves/readme.md`: as few saves as possible, each serving many screens, such as early game, late game with everything unlocked, and before a battle. What a save lacks is set by a state that calls the game's functions. Include rare situations, such as defeat, an empty list or a full inventory. Make the ones for the first group of screens now, and the others before their group is built.
 
 Then have another subagent review the inventory and this plan. It compares the index with the game's own files, and checks that every screen can be reached with the planned states. It also compares the rules that sessions added to `CLAUDE.md` with this skill.
+
+For each kind of screen and control in the inventory, find out how the mod gets its text, its state and its changes, and what activates it, following [reverse-engineering.md](reverse-engineering.md). Also find out how the game receives keys, and what depends on the mouse being over something. Try each on one real screen in the running game, and write the results in `llm_docs/systems`. Builders use these ways. If one does not fit their screen, they correct the file.
+
+In all research, mark what was only read in the code as "not tried", and write "not found", with where you looked, instead of "does not exist".
 
 Fill in the reference mods in `CLAUDE.md`, from "Which mod for what" in [example-mods.md](example-mods.md).
 
