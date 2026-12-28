@@ -16,6 +16,8 @@ Don't ask about these, unless there is a reason to doubt one: it is a mod of our
 
 Have a Sonnet subagent gather these facts, with their sources: the game's language and engine, its mechanics, its manual and Wiki, and what could be difficult or impossible to make accessible, such as realtime elements that need very fast reactions to information that can't be spoken in time.
 
+Also how a state can be set up for testing: debug commands or cheats, where saves are and whether they can be edited, and the functions that load a save, give items, or start a battle or event.
+
 Judge yourself from them whether the game is practical to make accessible. If something could make it impractical, stop and tell the user before continuing.
 
 ## Step 2: setup
@@ -50,7 +52,7 @@ Set up the following by copying the code from the `Darkvision` mod and adapting 
    - `/ready` takes its answer from the game's own state: its loader, loading screen, transitions and animations that block input. The game is ready only when this has held for two frames
    - Try every kind of key once, including digits. In Unity, `Enum.TryParse` to a `KeyCode` also accepts numbers, so `1` becomes key code 1 without an error and nothing is pressed. Turn `0` to `9` into `Alpha0` to `Alpha9` first, and refuse other numbers
    - Copy driver.py into the mod as `tools/driver.py`. It brings the game into a state, moves the focus, presses keys, waits and checks, and prints what was spoken. It is a starting point: adapt it, or write another script if it does not suit the game. Copy [functions.py](../scripts/functions.py) as well, which prints single functions of a large code file, and try it on the game's code. If the names there include the class, as Ghidra's `Game_Shop__Buy` does, let the mod's copy also accept the last part, `Buy`
-   - States for testing, in `tools/states.txt`. First write two that the others build on: `title`, which returns to the main menu from any screen, and `load`, which loads a save of `llm_docs/saves`. If the game cannot do this while it runs, they restart it. The other states add what the save does not keep, such as the party, by calling the game's functions instead of playing, and open a screen. Each ends with checks that fail in a wrong save. Builders and testers add the states that they need
+   - States for testing, in `tools/states.txt`. First write two that the others build on: `title`, which returns to the main menu from any screen, and `load`, which loads a save of `llm_docs/saves`. Make the first save by starting a new game in the sandbox. If the game cannot do this while it runs, they restart it. The other states add what the save does not keep, such as the party, by calling the game's functions instead of playing, and open a screen. Each ends with checks that fail in a wrong save. Builders and testers add the states that they need
 2. Complete the launch script:
    - `start`, `stop` and `restart`. `start` installs the mod and starts the game. It returns only when `/ready` answers from the process that it started, or says why not, such as that the game closed, and where its log is
    - `start` and `restart` need either `--enable-sandbox` or `--disable-sandbox`, and stop with an error without one. Tests always use `--enable-sandbox`. `--disable-sandbox` uses the player's own saves and account, only when the user asks for it
@@ -93,19 +95,21 @@ If the game makes one of these impossible, write the reason and what is used ins
 - Inventory the screens that the game has from its code, starting with the ones that are needed first. Include modes such as overlays, tabs, tooltips and events. For a control that switches between states, list every state by name from the code, e.g, "network display: hidden, faint, bright" rather than "show the network"
 - Use the dev server to visit each screen it can reach and take a screenshot, including one for each state of its switching controls. Mark the rest as not yet seen
 - Save the screenshots and what you find, such as mechanics or places in the code, in `llm_docs/screens`, with one `notes.md` for each screen, copied from [notes-template.md](notes-template.md). Its lists are filled in when the screen is made accessible. Write the notes of one screen before going on to the next. What several screens share goes in `llm_docs/systems`
-- Commit saves for reaching important points, such as just before a battle, victory or defeat, in `llm_docs/saves`, with an index in its `readme.md`. Before committing a save, check it and its file name for personal data, such as a Steam ID, account name or the path of the user's folder. Remove it if the game still loads the save, otherwise don't commit that save and tell the user
+- Before committing a save, check it and its file name for personal data, such as a Steam ID, account name or the path of the user's folder. Remove it if the game still loads the save, otherwise don't commit that save and tell the user
 
 Delegate to subagents, with each inventorying at most 5 screens at a time.
 
-Write an index in `llm_docs/screens/README.md` that lists every state of every screen from the code, each with its screenshot or the concrete reason why there is none. The inventory is complete when no row lacks both, not when the subagents say so.
+Write an index in `llm_docs/screens/README.md` that lists every state of every screen from the code, each with how it is reached, and its screenshot or the concrete reason why there is none. The inventory is complete when no row lacks both, not when the subagents say so.
 
-Then have another subagent review the inventory, which compares the index with the game's own files. It also compares the rules that sessions added to `CLAUDE.md` with this skill.
+From the index, plan the states and saves in `llm_docs/saves/readme.md`: as few saves as possible, each serving many screens, such as early game, late game with everything unlocked, and before a battle. What a save lacks is set by a state that calls the game's functions. Include rare situations, such as defeat, an empty list or a full inventory. Make the ones for the first group of screens now, and the others before their group is built.
+
+Then have another subagent review the inventory and this plan. It compares the index with the game's own files, and checks that every screen can be reached with the planned states. It also compares the rules that sessions added to `CLAUDE.md` with this skill.
 
 Fill in the reference mods in `CLAUDE.md`, from "Which mod for what" in [example-mods.md](example-mods.md).
 
 ## Step 6: roadmap
 
-Add the screens of the inventory to `docs/roadmap.md` as a task list. Each has the name of its folder in `llm_docs/screens`, a link to its `notes.md`, and its state, see "Reviews" in `SKILL.md`. If a screen is difficult to reach directly, plan a state and a save for it there. Subtasks, such as reading the map, moving units and giving orders on a main screen, go in that screen's `notes.md`
+Add the screens of the inventory to `docs/roadmap.md` as a task list. Each has the name of its folder in `llm_docs/screens`, a link to its `notes.md`, and its state, see "Reviews" in `SKILL.md`. Subtasks, such as reading the map, moving units and giving orders on a main screen, go in that screen's `notes.md`
 
 ## Step 7: documentation
 
