@@ -82,6 +82,15 @@ Each change is committed together with its notes, roadmap and player's guide. St
 
 For a question or a bug report, read the notes of the screen and the rules first, as the behaviour may be intended. If it is a fault, reproduce it, fix it everywhere it occurs, and test the fix.
 
+Before the first edit of code for a fix or change, tell the user in a short message:
+
+- the reference files that you read for it, by name. Read every one whose "Read when" below applies
+- the cause, with the steps that reproduce it
+- whether it is a fix or a design change, see "How much to do" in [existing-mods.md](references/existing-mods.md)
+- for a design change: what the reference mod does, with the file and line, and what differs in your plan
+
+If a question for the user is open, ask it and wait, unless they said that you should work autonomously.
+
 ### No loose ends
 
 Many faults get through because an agent sees them and goes on: "seems acceptable", "I'll look at that later", "not verified", "hard to set up".

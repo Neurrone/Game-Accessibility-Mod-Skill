@@ -4,7 +4,7 @@ This is a screen reader accessibility mod for <game>, <genre, single player or m
 
 ## How to work here
 
-Before the first change, even if the session began as a question, and after every compaction, load the skill `game-accessibility:game-accessibility-mod`, and read the reference file for the current step. After a compaction, also read its `SKILL.md` again from disk, as the loaded text may be outdated. If the skill does not exist, the plugin is not installed: tell the user. In summaries of a session, don't restate the skill's rules: write "read SKILL.md again" and each screen's current step.
+Before the first change, even if the session began as a question, and after every compaction, load the skill `game-accessibility:game-accessibility-mod`, and read every reference file whose "Read when" in it applies to the task. After a compaction, also read its `SKILL.md` again from disk, as the loaded text may be outdated. If the skill does not exist, the plugin is not installed: tell the user. In summaries of a session, don't restate the skill's rules: write "read SKILL.md again" and each screen's current step.
 
 - The main session briefs, checks and talks to the user. Subagents of the types `game-accessibility:mod-builder`, `mod-tester` and `mod-reviewer` build, test and review screens, one after the other
 - <Only for a mod that was started without the skill, otherwise remove this line:> This mod was started without the skill. Before every fix, new screen or audit, read "How much to do" in the skill's `references/existing-mods.md`
@@ -29,7 +29,7 @@ Before the first change, even if the session began as a question, and after ever
 ## Commands
 
 - <Decompiling: script, where the source is. The game's folder is in `game.props`. Neither is committed>
-- <Test run: launch script with `start --enable-sandbox --muted`, `stop` and `restart`. `--disable-sandbox` uses the player's own saves and account, only when the user asks for it>
+- <Test run: launch script with `start --enable-sandbox --muted`, `stop` and `restart`. Tests may run in the installation that the player starts, but leave nothing behind that changes how it starts: the launch script removes its settings as soon as the game has read them, and `stop` removes them if a start was interrupted. `--disable-sandbox` uses the player's own saves and account, only when the user asks for it>
 - <Dev server: address and routes>
 - <Driving the game: `tools/driver.py`, with an example>
 - Development tools: <which of those in the skill's `references/onboarding.md` work, which are missing and why, and which the user declined, with the date>
