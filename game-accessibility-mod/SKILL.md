@@ -8,15 +8,15 @@ description: Best practices and reference mods for building screen reader access
 The goal of this skill is to produce high-quality mods for making a game accessible with a screen reader. This means:
 
 - Completeness: all screens and mechanics are covered, in order of what is most essential to play the game
-- Equivalence: the player learns what a sighted player sees, and nothing that they should not be aware of, such as unexplored locations. The mod never pauses, chooses or acts for the player, and doesn't offer that as an option either, even one that's off by default. If they can't react well, make the information earlier, shorter or easier to repeat
-- Stability: screens are built from the game's own objects, and actions call the game's own code, only in the ways that [reverse-engineering.md](references/reverse-engineering.md) allows. If none of them works, ask the user
+- Equivalence: the player learns what a sighted player sees, and nothing that they should not be aware of, such as unexplored locations. The mod never pauses, chooses or acts for the player, and doesn't offer that as an option either, even one that's off by default. If they can't react well, make the information earlier, shorter or use a sound cue
+- Stability: screens are built from the game's own objects, and actions call the game's own code, only in the ways that [reverse-engineering.md](references/reverse-engineering.md) allows.
 - UI: everything that the player can do on the game's own screen can be found in the tab order, not only through a hotkey. The mod's own aids, such as a map cursor or scanner, may be keys alone. Information that can only be read doesn't need a tab stop if the player can find it another way: in a review buffer, or with a key that the mod's command list shows
 - Speech: announcements are brief and put the part that varies first, e.g, "grass" rather than "plot grass". Leave out filler and routine key hints, but never leave out or reword the game's own information. Silence is a valid answer when it has one clear meaning, such as "wall" or "nothing happened". Choose the most common, least interesting case as the silent one. Silence is a fault when something changed, or when the player can't tell what it means. Queue speech by default, so that game events are not lost. A key press stops earlier speech: screen readers on Windows already do this, so the mod only needs to do it for voices it controls itself, such as a system voice
-- Restraint: the mod adds nothing of its own invention, see CODE-9 in [screens.md](references/screens.md). If something is dangerous, change the structure instead, such as where focus starts
+- Restraint: the mod adds nothing of its own invention, see CODE-9 in [screens.md](references/screens.md). If something is dangerous, change the structure instead, such as initial focus for a screen
 
 ## Who does what
 
-- The main session briefs, checks and talks to the user, and commits its own changes. It does not build screens, nor the base of the mod in onboarding, as this fills its context and rules are lost when it is compacted. It makes small changes to existing screens directly, unless they need research in more than a few files
+- The main session briefs, checks and talks to the user, and commits its own changes. It does not build screens, nor the base of the mod in onboarding, as this fills context. It makes small changes to existing screens directly, unless they need research in more than a few files
 - A new or rebuilt screen goes through three subagents, one after the other, each always a new one:
   - `game-accessibility:mod-builder` reads the game's code, and writes the notes and the code, with unit tests, without the game
   - `game-accessibility:mod-tester` tests a finished group of screens in the game and fixes it
@@ -44,15 +44,15 @@ For every design question, whatever it is about (keys, what is spoken and when, 
    - otherwise screens.md decides the structure (tab stops, order, rows, regions), the controls as listed in UI-9 and the coordinates in UI-8, and the reference mod decides what is said and the other keys inside a stop
 4. Only what is still open is a question for the user. Ask it before building, and say what the game shows, what the reference mod does, and why that does not settle it
 
-Always ask about: a difference from the reference mod that step 3 does not settle; leaving out one of its features, also when it is only left out for now; how each range is announced; and the choices for main screens in "Following a reference mod".
+Always ask about: a difference from the reference mod that step 3 does not settle; leaving out one of its features, also when it is only left out for now; and the choices for main screens in "Following a reference mod".
 
 Ask questions together. For each, say what the player does, what they would hear with each answer, and your recommendation. Don't use names from the code.
 
-If the user said that you should work autonomously, take the answer that this order supports best, write it to `llm_docs/questions.md` with the question and what another answer would change, and go on. The choices for main screens are written there before building. Such a default never makes an exception to a rule of this skill, and does not count as agreed by the user. What needs their agreement, such as a click that reverse-engineering.md only allows with it, accepting a broken rule, an install or several instances, is left out and written there too. Reviews are still done. When the user is back, ask these questions first.
+If the user said that you should work autonomously, take the answer that this order supports best, write it to `llm_docs/questions.md` with the question and what another answer would change, and go on. The choices for main screens are written there before building. Such a default never makes an exception to a rule of this skill. What needs their agreement, such as a click that reverse-engineering.md only allows with it, accepting a broken rule, an install or several instances, is left out and written there too. Reviews are still done. When the user is back, ask these questions first.
 
 ## Workflow
 
-Onboarding is something that the user explicitly asks for: follow [onboarding.md](references/onboarding.md). If there is no mod yet and the user asks for a screen, say that onboarding comes first, and ask. For a mod whose `CLAUDE.md` does not say how to work with this skill, or which development tools the mod has and which the user declined, follow "Mods that already exist" there before other work.
+Onboarding is something that the user explicitly asks for: follow [onboarding.md](references/onboarding.md). If there is no mod yet and the user asks for a screen, ask if they would like to be onboarded. For a mod whose `CLAUDE.md` does not say how to work with this skill, or which development tools the mod has and which the user declined, follow "Mods that already exist" there before other work.
 
 The shared parts and the first screen of each kind come first, as every later screen copies their faults:
 
@@ -72,7 +72,7 @@ Then for each screen, with its last finished step in the roadmap:
 
 And for the group again:
 
-4. Test it as a whole, including what happens between its screens.  A group that is too large for one tester is divided by situation, such as the player's turn and the enemies' turn, not by screen. Read the report and "Open", see [No loose ends](#no-loose-ends). A fault that the tester could not fix goes to a new builder, and then to a new tester for what it touches. If it fails again, look for the cause yourself instead of starting a third round
+4. Test it as a whole, including what happens between its screens. A group that is too large for one tester is divided by situation, such as the player's turn and the enemies' turn, not by screen. Read the report and "Open", see [No loose ends](#no-loose-ends). A fault that the tester could not fix goes to a new builder, and then to a new tester for what it touches. If it fails again, look for the cause yourself instead of starting a third round
 5. Review it as a whole as well. Fix the findings together, and have them closed, see [Reviews](#reviews)
 6. What applies beyond a screen goes in `llm_docs/systems`, and rules that prevent a mistake from being repeated in `llm_docs/mistakes.md`
 
@@ -119,14 +119,14 @@ Many faults get through because an agent sees them and goes on: "seems acceptabl
 
 After a compaction, read this file and the one for the current step again from disk. What is restored by itself may be outdated, and leaves out the references.
 
-| File                                                        | Read when                                                                                                   |
-| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| [screens.md](references/screens.md)                         | before any change to a screen, however small: the design rules and the notes                                 |
-| [testing.md](references/testing.md)                         | before testing in the game: how to run tests, and the cases to try                                          |
-| [maps.md](references/maps.md)                               | before work on a map: how ranges and areas are announced                                                    |
-| [reverse-engineering.md](references/reverse-engineering.md) | before reading anything from the game or activating anything in it                                          |
-| [example-mods.md](references/example-mods.md)               | before designing something that an existing mod may have solved, and before copying code                    |
-| [onboarding.md](references/onboarding.md)                   | setting up a new mod, or using this skill in a mod that already exists                                      |
-| [notes-template.md](references/notes-template.md)           | copy it for the notes of a new screen                                                                       |
-| [review-template.md](references/review-template.md)         | the reviewer copies it for the review of a screen or shared part                                            |
-| [claude-md-template.md](references/claude-md-template.md)   | copy it for the mod's `CLAUDE.md`                                                                           |
+| File                                                        | Read when                                                                                |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| [screens.md](references/screens.md)                         | before any change to a screen, however small: the design rules and the notes             |
+| [testing.md](references/testing.md)                         | before testing in the game: how to run tests, and the cases to try                       |
+| [maps.md](references/maps.md)                               | before work on a map: how ranges and areas are announced                                 |
+| [reverse-engineering.md](references/reverse-engineering.md) | before reading anything from the game or activating anything in it                       |
+| [example-mods.md](references/example-mods.md)               | before designing something that an existing mod may have solved, and before copying code |
+| [onboarding.md](references/onboarding.md)                   | setting up a new mod, or using this skill in a mod that already exists                   |
+| [notes-template.md](references/notes-template.md)           | copy it for the notes of a new screen                                                    |
+| [review-template.md](references/review-template.md)         | the reviewer copies it for the review of a screen or shared part                         |
+| [claude-md-template.md](references/claude-md-template.md)   | copy it for the mod's `CLAUDE.md`                                                        |

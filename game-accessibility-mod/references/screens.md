@@ -4,11 +4,11 @@ The design rules for screens, and how to keep notes about them. Reviews are desc
 
 ## Layout
 
-- **UI-1** One element for each row, so that the player doesn't need to press left / right when it has no meaning. Exceptions are places where it is expected, mainly tables (which should be represented by a real table), cards in a hand, or a row of tabs
+- **UI-1** One element for each row, so that the player doesn't need to press left / right when it has no meaning. Exceptions are places where it is expected: tables (which should be represented by a real table), cards in a hand, or a row of tabs
 - **UI-2** Screens may have a widget, followed by a previous or next button. If the widget does not consist of multiple components which need to be navigated with the up / down arrows:
   - If it works like a tutorial slideshow (each page is text), do not model the buttons. Model the tab stop as a list of items, where going up and down is the same as pressing previous or next. See `soc-access` for how it handles tutorials. This does not fit pages that cannot go back, or where going on has an effect
   - If it is a selection (e.g, faction choice), model it as a dropdown
-- **UI-3** If a tutorial mentions how to do something and the mod has a different way, append a "Mod note: " paragraph with how to do it with the mod
+- **UI-3** If a tutorial mentions how to do something and the mod has a different way, append a "Mod note: " paragraph with how to do it with the mod. Any mention of mod-specific keys should respect rebound commands
 - **UI-4** A tab stop is one area as the game shows it. The length of a list is no reason to split it: its headings become named regions
 - **UI-5** Order tab stops by how the player uses them, not only by where they are on the screen. Visual order, top to bottom and left to right, is the default for simple screens such as forms and menus. On a screen with a main area, such as a map or board:
   1. Put the initial focus on the main area (the graph UI allows setting the element that the user starts on), and count every other stop's distance from it in `Tab` or `Shift+Tab` presses
@@ -19,18 +19,18 @@ The design rules for screens, and how to keep notes about them. Reviews are desc
 
   For example, a 4X game's main screen: menus, display options, resources, tutorial, map (initial focus), tile, selected ship, ship actions, notifications, turn controls
 
-- **UI-6** For each main screen, propose to the user which stops get a key to jump to them, with how many presses away each stop is. The name of such a stop includes the key that is bound at that moment
+- **UI-6** For each main screen, propose to the user which stops get a key to jump to them, with how many presses away each stop is. The name of such a stop includes the key that is bound at that moment: "Galaxy Map (ctrl+g)"
 - **UI-7** Named regions in the graph UI allow for quick navigation in a tab stop. When that area of the screen has a heading, it should usually be the label of a named region
-- **UI-8** If the screen shows a space, such as a map, let the player explore it with a cursor that keeps its shape. Don't flatten it into a list or a long sentence. This is about places, not about diagrams of how things relate, where a list may be clearer: agree on example wordings with the user first. On a grid, the coordinates are said after the tile. This is on by default, with one setting for off, before or after the tile, also where the reference mod has them off
-- **UI-9** Each kind of control behaves the same in the whole mod, as in the reference mod's graph UI. Where the game's own control of that kind behaves differently, the mod's behaviour wins, and that is not a question. In particular:
+- **UI-8** If the screen shows a space, such as a map, let the player explore it with a cursor that keeps its shape. Don't flatten it into a list or a long sentence. This is about places, not about diagrams of how things relate, where a list may be clearer: agree on example wordings with the user first. On a grid, the coordinates are said after the tile. This is on by default, with a mod option to turn it off
+- **UI-9** Each kind of control behaves the same in the whole mod, as in the reference mod's graph UI. Where the game's own control of that kind behaves differently, the mod's behaviour wins. In particular:
   - Tab and Shift+Tab wrap, with a sound cue. Lists do not wrap
   - Enter on plain text does nothing and says nothing
   - Enter toggles a checkbox. Enter opens a dropdown or a setting with choices. Left / right change neither
-  - A text field starts with the text that is already in it, with the caret at the end, and Escape restores the old text. In a field with several lines, Enter adds a line, and Escape leaves it and keeps the text
+  - A text field starts with the text that is already in it, with the caret at the end, and Escape restores the old text. In a multiline edit field, Enter adds a line, and Escape leaves it and keeps the text
   - When a key is captured for rebinding, Escape cancels and Delete clears it
   - Escape in another tab stop goes back to the main stop first, where the screen has one
   - Every command of the mod has a key that needs no numpad, since most laptops don't have one
-  - Typing letters searches the list. If letters are the game's own commands on a screen, ask the user once for the whole game which of the two applies there
+  - Typing triggers the mod's typeahead. If letters are the game's own commands on a screen, ask the user once for the whole game which of the two applies there
 
 ## Code
 
@@ -55,10 +55,10 @@ These are checked in the running game. The tester tries each one that applies be
 - **PLAY-7** The same thing is read the same way however the player gets to it. Use one function for the text
 - **PLAY-8** A control that switches between states speaks each one, until it is back at the first, with the control and with the game's key for it
 - **PLAY-9** Focus is in a sensible place after opening, closing and reopening the screen, and after an action that removes the focused element, with no errors in the log
-- **PLAY-10** The focused element is scrolled into view, its tooltip is shown, and the map cursor is drawn
+- **PLAY-10** The focused element is scrolled into view, its tooltip is shown, and the map cursor is drawn if applicable
 - **PLAY-11** Ranges and areas on a map are announced as the user chose, see [maps.md](maps.md)
 - **PLAY-12** Each setting has an effect that is heard when it alone is changed from the defaults. A setting may depend on another only if its label or tooltip says so, or if it is unavailable while it has no effect. When adding to an existing setting, reconsider the whole setting instead of adding another beside it
-- **PLAY-13** Every key named in a hint, tutorial, mod note or the guide was pressed and did what the text says. The guide matches the mod. A key in the game's input map may have no code that handles it: do not mention it, and do not add it as a command without asking
+- **PLAY-13** Every key named in a hint, tutorial, mod note or the guide was pressed and did what the text says. The guide matches the mod. A key in the game's input map may have no code that handles it: do not mention it, and do not add it as a command
 - **PLAY-14** Every feature and key of the reference mod behaves the same way here, cannot apply to this game, or differs by a rule of this file, by a fact about the game with its source, or in a way that the user agreed to. "Not yet" needs their agreement
 - **PLAY-15** Going from the main menu into a game and back several times causes no crash or errors
 - **PLAY-16** The player stays in control. The mod never pauses, chooses or acts for them. A key that reads moves nothing. The cursor moves only when the player pressed a key for moving or jumping, when the reference mod moves it, such as at the start of a unit's turn, or when what it was on is gone. Escape never causes a loss that can't be undone, and does not quit the game: where it would, it does nothing, and the visible control remains

@@ -1,14 +1,14 @@
 # Testing
 
-How to run tests in the game, and the cases to try. Read it when the first version of the code is written, or before a review in the game, not earlier.
+How to run tests in the game, and the cases to try. Read it when the first version of the code is written, or before a review in the game.
 
 ## Running tests
 
 - Start the game with `--enable-sandbox`, so that the player's saves and account are not touched. If the mod has no sandbox, ask the user before a test uses their saves
 - Before activating a control from a script, check in the code what it does, and do not activate ones that open a store page, buy, post or send something, unless the user agrees
 - A test passes on what was spoken, not on the game's state being right. Check both
-- Before starting the game, list the cases to try and the state that each needs, group them by state, and add missing states. Go through the whole list in one run: reload code instead of restarting, and close the game only when the list is done
-- First go through every view of the screen once, in each layout that the game has, with one script. In each view, compare a screenshot with everything that can be reached there (`gui`): what is on the picture and not in the list is missing. A question or message that is open over a list is a view of its own. Fix faults in wording and layout before trying the cases
+- Before starting the game, list the cases to try and the state that each needs, group them by state, and add missing states. Go through the whole list in one run: hot reload code instead of restarting, and close the game only when the list is done
+- First go through every view of the screen once, in each layout that the game has. In each view, compare a screenshot with everything that can be reached there (`gui`): what is on the picture and not in the list is missing. A question or message that is open over a list is a view of its own. Fix faults in wording and layout before trying the cases
 - Use the mod's `tools/driver.py`, whose first lines explain it. What the mod has instead, or without, is in `CLAUDE.md`. Any other script that testing needs goes in the mod's `tools` as well, not in a temporary folder
 - Moving the focus directly is for getting to what is tested. Once for each screen, open it the way a player does, and go through all of it with Tab and the arrow keys, to check that every control can be reached and in which order
 - Reach every state with a `state:` step, also one that takes a single line of code, because it checks that it arrived. Add what is missing to `tools/states.txt`
@@ -23,7 +23,7 @@ Faults are often in a variation of something that was tested. Go through this li
 
 1. **Keys**: every key and control that the screen, its hints and the command list name, also on an empty item, a disabled one and plain text. The game's own keys. A key held down, pressed twice quickly, and pressed during an animation or the enemy's turn
 2. **Amounts**: nothing, one, two, and more than fit on the screen, with End, Page Down and typing letters in a long list. Two items that are the same
-3. **States**: every state of a switch, picture or colour, listed from the game's code. Disabled, locked, too expensive, and two such reasons at once. Missing or damaged data
+3. **States**: every state of a switch, picture or colour, listed from the game's code. Disabled, locked, too expensive, and two such reasons at once.
 4. **Refused or cancelled**: an action that the game refuses, No in a question, and Escape halfway: while typing, choosing a target, carrying something, or capturing a key
 5. **Opening again**: close and open the screen a second time, for another unit or item, after loading another save, and after going to the main menu and back several times through the game's own menus. Nothing from before may be left
 6. **Every way in**: open it from each place that can open it, and reach the same item by moving, jumping, Tab, search and closing a window over it

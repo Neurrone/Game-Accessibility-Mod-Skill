@@ -13,9 +13,9 @@ Before the first change, even if the session began as a question, and after ever
 - Mistakes of earlier sessions and how to avoid them: `llm_docs/mistakes.md`. Read it before starting
 - What is known about each screen: `llm_docs/screens/<screen>/notes.md`. Things that several screens share: `llm_docs/systems`
 - States for testing: `tools/states.txt`, with the saves described in `llm_docs/saves/readme.md`. Use one instead of staging the state again, and add one when a state took effort to reach
-- Recorded speech of tests: `test-output/<screen>.md`, not committed
+- Recorded speech of tests: `test-output/<screen>.md`
 - Player's guide: `docs_src/`
-- Commit as needed, without asking and without pushing. Changes to the skill are never committed, and only made if the user asks for them
+- Commit as needed, without asking and without pushingfor them
 
 ## Reference mods
 
