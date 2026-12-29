@@ -52,7 +52,9 @@ If the user said that you should work autonomously, take the answer that this or
 
 ## Workflow
 
-Onboarding is something that the user explicitly asks for: follow [onboarding.md](references/onboarding.md). If there is no mod yet and the user asks for a screen, ask if they would like to be onboarded. For a mod whose `CLAUDE.md` does not say how to work with this skill, or which development tools the mod has and which the user declined, follow "Mods that already exist" there before other work.
+Onboarding is something that the user explicitly asks for: follow [onboarding.md](references/onboarding.md). If there is no mod yet and the user asks for a screen, ask if they would like to be onboarded. For a mod whose `CLAUDE.md` does not say how to work with this skill, or which development tools the mod has and which the user declined, follow "Before the first change" in [existing-mods.md](references/existing-mods.md) before other work.
+
+In a mod that was started without this skill, "How much to do" in [existing-mods.md](references/existing-mods.md) says for every task what a fix, a new screen or an audit includes. Read it also when the mod's `CLAUDE.md` is already filled in.
 
 The shared parts and the first screen of each kind come first, as every later screen copies their faults:
 
@@ -126,7 +128,8 @@ After a compaction, read this file and the one for the current step again from d
 | [maps.md](references/maps.md)                               | before work on a map: how ranges and areas are announced                                 |
 | [reverse-engineering.md](references/reverse-engineering.md) | before reading anything from the game or activating anything in it                       |
 | [example-mods.md](references/example-mods.md)               | before designing something that an existing mod may have solved, and before copying code |
-| [onboarding.md](references/onboarding.md)                   | setting up a new mod, or using this skill in a mod that already exists                   |
+| [onboarding.md](references/onboarding.md)                   | setting up a new mod                                                                     |
+| [existing-mods.md](references/existing-mods.md)             | before any fix, new screen or audit in a mod that was started without this skill         |
 | [notes-template.md](references/notes-template.md)           | copy it for the notes of a new screen                                                    |
 | [review-template.md](references/review-template.md)         | the reviewer copies it for the review of a screen or shared part                         |
 | [claude-md-template.md](references/claude-md-template.md)   | copy it for the mod's `CLAUDE.md`                                                        |

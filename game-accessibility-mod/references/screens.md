@@ -26,6 +26,8 @@ The design rules for screens, and how to keep notes about them. Reviews are desc
   - Tab and Shift+Tab wrap, with a sound cue. Lists do not wrap
   - Enter on plain text does nothing and says nothing
   - Enter toggles a checkbox. Enter opens a dropdown or a setting with choices. Left / right change neither
+  - Right on a group opens it and moves to its first element in one press. Left on an element inside moves to the group and closes it, also in one press. Left on an open group closes it. An empty group says so
+  - A story dialog that the player advances is one button: "<speaker>: <text>", or only the text if the game shows no speaker. The role tells the player that Enter advances, so add no hint. The full text is spoken as soon as the line appears, without waiting for the animation that writes it. One Enter advances, also during that animation: finish it and advance through the game's own handler, without skipping a line. The next line is read by itself, and the focus stays on the button. If the player has to choose an answer, the line is text and each answer is a button
   - A text field starts with the text that is already in it, with the caret at the end, and Escape restores the old text. In a multiline edit field, Enter adds a line, and Escape leaves it and keeps the text
   - When a key is captured for rebinding, Escape cancels and Delete clears it
   - Escape in another tab stop goes back to the main stop first, where the screen has one

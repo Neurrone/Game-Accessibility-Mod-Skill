@@ -31,12 +31,12 @@ Reference mod's source code should live in sibling folders of the project, e.g `
 
 Copy code from these mods instead of rewriting it, as a rewrite tends to bring back bugs that were already fixed.
 
-- Copy code that doesn't depend on the game, changing only names and namespaces, such as Darkvision's `UI/Graph/` and its unit tests
+- Copy code that doesn't depend on the game, changing only names and namespaces, such as Darkvision's `UI/Graph/` and its unit tests. Groups differ in Darkvision, see UI-9 in [screens.md](screens.md): take `TreeRight` and `TreeLeft` in `ui/graph/KeyGraph.cs`, how `ui/GraphNavigator.cs` handles their results, and their tests in `tests/KeyGraphTests.cs` from `soc-access`
 - Copy the speech, dev server, hot reload, input and rebinding, localization, buffers and settings code as well, but check each file for calls to the original game, its engine or its libraries, and replace those. `soc-access` has unit tests for more of these areas than Darkvision
 - Adapt code that is tied to the game, such as screens, scanner sources and event hooks: keep the structure and what the player hears, and replace the parts that read the game
 - If the new game uses a different language or engine, port the design and the tests. For example, grimdark's graph UI is a C++ port of Darkvision's
 - Before copying a file, check what else it depends on, and copy or replace that too
-- Keep the original mod's copyright and licence notice with the copied code, including for any third-party libraries that come with it. `soc-access` has no licence file, but its author allows its code to be copied
+- Keep the original mod's copyright and licence notice with the copied code, including for any third-party libraries that come with it
 
 ## List of Mods
 
@@ -78,6 +78,7 @@ Oxygen Not Included, colony simulator, Unity. https://github.com/rashadnaqeeb/Vi
 Songs of Conquest, like Heroes of Might and Magic, Unity. https://github.com/Neurrone/soc-access. Paths are relative to `soc-access/`; a leading `/` means the root of the repository:
 
 - graph UI and complex screens: `/docs/ui-graph.md`, `screens/GraphScreen.cs`, `ui/graph/`
+- story dialogs: `screens/StoryTextScreen.cs`, `adapters/DialogueMenuAdapter.cs` (`AdvanceNow`). The announcements of camera movement (`StoryCameraFocus*`) are specific to that game: don't copy them
 - hex-grid combat: `screens/CombatScreen.cs`, `ui/CombatHexGrid.cs`. Narration: `events/CombatNarrationPlanner.cs`. Damage previews: `adapters/CombatAdapter.AttackPreview.cs`, `ui/CombatAttackPreviewText.cs` (wording)
 - review buffers: `buffers/`, `/docs_src/src/buffers.md`
 - scanner: `scanner/ScannerController.cs`. Grouping nearby resources: `/clusters-plan.md`. Bookmarks: `bookmarks/`. Sonification: `audio/`
