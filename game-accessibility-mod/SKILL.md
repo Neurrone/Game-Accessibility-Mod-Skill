@@ -138,6 +138,7 @@ After a compaction, read this file and the one for the current step again from d
 | [reverse-engineering.md](references/reverse-engineering.md) | before reading anything from the game or activating anything in it                       |
 | [example-mods.md](references/example-mods.md)               | before designing something that an existing mod may have solved, and before copying code |
 | [onboarding.md](references/onboarding.md)                   | setting up a new mod                                                                     |
+| [steam.md](references/steam.md)                             | before writing or changing the launch script of a game from Steam                        |
 | [existing-mods.md](references/existing-mods.md)             | before any fix, new screen or audit in a mod that was started without this skill         |
 | [notes-template.md](references/notes-template.md)           | copy it for the notes of a new screen                                                    |
 | [review-template.md](references/review-template.md)         | the reviewer copies it for the review of a screen or shared part                         |

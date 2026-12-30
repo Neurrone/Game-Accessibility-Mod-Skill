@@ -35,7 +35,7 @@ If a step stops, the run goes on at the next "state:" step, as only that does no
 group with one. The end lists the groups that stopped or were left out, and the exit code is then 1.
 
 states.txt has the states of this game. The lines under a name are steps as above, and may use other states. Values after
-the name are defaults for {value}. Each state ends with checks that fail if it is the wrong one:
+the name are defaults for {value}, and {instance} is the number from --instance. Each state ends with checks that fail if it is the wrong one:
 
     state load save=veterans
         eval:Dev.Load("{save}");
@@ -69,6 +69,7 @@ PORT = None    # of the first instance of the game. The second has the next one,
                # the same time, so there is no default: choose one as onboarding.md says
 GAME = ""      # the name that this mod's /health gives, such as "Fell Seal Access"
 SERVER = ""    # set from --instance
+INSTANCE = 1
 ALIASES = {"Enter": "Return", "Up": "UpArrow", "Down": "DownArrow", "Left": "LeftArrow", "Right": "RightArrow",
            "Shift+Tab": "LeftShift+Tab", **{str(n): f"Alpha{n}" for n in range(10)}}  # Unity's names
 SILENT = 0.6   # a key that has said nothing after this many seconds counts as silent
@@ -116,6 +117,7 @@ def check_game():
 
 
 def call(route, body=None):
+    global checked
     if not checked and route != "/health":
         check_game()
     data = None if body is None else body.encode("utf-8")
@@ -125,6 +127,7 @@ def call(route, body=None):
     except urllib.error.HTTPError as e:
         stop(f"{route} failed: {e.code} {e.read().decode('utf-8', 'replace').strip()}")
     except OSError as e:
+        checked = False  # another game may answer next
         raise NoAnswer(f"no answer from {SERVER}{route}: {e}")
 
 
@@ -426,7 +429,7 @@ def go_to_state(value, inside=()):
     given = dict(v.partition("=")[::2] for v in given)
     if wrong := [v for v in given if v not in values]:
         stop(f'state {name} has no value {", ".join(wrong)}. It has: {", ".join(values) or "none"}')
-    values = {**values, **given}
+    values = {**values, **given, "instance": str(INSTANCE)}
     for step in steps:
         for key, v in values.items():
             step = step.replace("{" + key + "}", v)
@@ -524,7 +527,7 @@ def run(step):
 
 
 def main():
-    global SERVER, log
+    global SERVER, INSTANCE, log
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--instance", type=int, default=1, metavar="N", help="which copy of the game, as in the launch script")
     parser.add_argument("--log", help="also adds the output to this file. Use another one for each instance")
@@ -537,6 +540,7 @@ def main():
     if args.instance < 1:
         parser.error("--instance begins with 1")
     SERVER = f"http://127.0.0.1:{PORT + args.instance - 1}"
+    INSTANCE = args.instance
     sys.stdout.reconfigure(encoding="utf-8")
     steps = args.steps
     if args.file:
