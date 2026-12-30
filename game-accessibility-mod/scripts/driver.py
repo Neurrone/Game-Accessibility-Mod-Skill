@@ -112,7 +112,7 @@ def check_game():
     except Stopped as e:
         answer = str(e)
     if f"game: {GAME}" not in answer.splitlines():
-        sys.exit(f'WRONG GAME: {SERVER}/health does not say "game: {GAME}". Nothing was sent to it. It answered: {answer[:200]}')
+        sys.exit(f'WRONG GAME: {SERVER}/health does not say "game: {GAME}". No key or command was sent to it. It answered: {answer[:200]}')
     checked = True
 
 

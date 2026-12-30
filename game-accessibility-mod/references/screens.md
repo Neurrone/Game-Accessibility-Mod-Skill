@@ -19,7 +19,7 @@ The design rules for screens, and how to keep notes about them. Reviews are desc
 
   For example, a 4X game's main screen: menus, display options, resources, tutorial, map (initial focus), tile, selected ship, ship actions, notifications, turn controls
 
-- **UI-6** For each main screen, propose to the user which stops get a key to jump to them, with how many presses away each stop is. The name of such a stop includes the key that is bound at that moment: "Galaxy Map (ctrl+g)"
+- **UI-6** For each main screen, propose to the user which stops get a key to jump to them, with how many presses away each stop is, and, if there are many, whether Escape goes back to the main area first, see UI-9. The name of such a stop includes the key that is bound at that moment: "Galaxy Map (ctrl+g)"
 - **UI-7** Named regions in the graph UI allow for quick navigation in a tab stop. When that area of the screen has a heading, it should usually be the label of a named region
 - **UI-8** If the screen shows a space, such as a map, let the player explore it with a cursor that keeps its shape. Don't flatten it into a list or a long sentence. This is about places, not about diagrams of how things relate, where a list may be clearer: agree on example wordings with the user first. On a grid, the coordinates are said after the tile. This is on by default, with a mod option to turn it off
 - **UI-9** Each kind of control behaves the same in the whole mod, as in the reference mod's graph UI. Where the game's own control of that kind behaves differently, the mod's behaviour wins. In particular:
@@ -30,7 +30,7 @@ The design rules for screens, and how to keep notes about them. Reviews are desc
   - A story dialog that the player advances is one button: "<speaker>: <text>", or only the text if the game shows no speaker. The role tells the player that Enter advances, so add no hint. The full text is spoken as soon as the line appears, without waiting for the animation that writes it. One Enter advances, also during that animation: finish it and advance through the game's own handler, without skipping a line. The next line is read by itself, and the focus stays on the button. If the player has to choose an answer, the line is text and each answer is a button
   - A text field starts with the text that is already in it, with the caret at the end, and Escape restores the old text. In a multiline edit field, Enter adds a line, and Escape leaves it and keeps the text
   - When a key is captured for rebinding, Escape cancels and Delete clears it
-  - Escape in another tab stop goes back to the main stop first, where the screen has one
+  - Escape in another tab stop going back to the main area first, instead of doing at once what it does in the game: suggest this to the user for screens with a main area and many tab stops. Build it only after they explicitly approved it. That the reference mod does it is no approval. Without it, Escape does the same in every tab stop
   - Every command of the mod has a key that needs no numpad, since most laptops don't have one
   - Typing triggers the mod's typeahead. If letters are the game's own commands on a screen, ask the user once for the whole game which of the two applies there
 
