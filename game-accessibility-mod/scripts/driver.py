@@ -118,8 +118,8 @@ def check_game():
 
 def call(route, body=None):
     global checked
-    if not checked and route != "/health":
-        check_game()
+    if route != "/health" and (body is not None or not checked):  # each time before something is sent, as another game may
+        check_game()                                              # have taken the port meanwhile
     data = None if body is None else body.encode("utf-8")
     try:
         with urllib.request.urlopen(urllib.request.Request(SERVER + route, data=data), timeout=40) as reply:
