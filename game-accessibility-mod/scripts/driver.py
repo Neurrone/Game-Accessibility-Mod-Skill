@@ -1,6 +1,6 @@
 """Drives the running game through the mod's dev server: brings it into a state, moves the focus, presses keys, waits,
-checks, and prints what was spoken. Needs only Python 3. Copy it into the mod as tools/driver.py, and adapt PORT, ALIASES,
-the waiting times and, if the mod answers in another form, the functions under "The mod's dev server".
+checks, and prints what was spoken. Needs only Python 3. Copy it into the mod as tools/driver.py, set PORT and GAME,
+and adapt ALIASES, the waiting times and, if the mod answers in another form, the functions under "The mod's dev server".
 
     python tools/driver.py state:shop "focus:name=Long Sword" press:Enter gui
     python tools/driver.py --log test-output/shop.txt --file build/tmp/shop-cases.txt
@@ -53,6 +53,7 @@ next spoken line: pass it to the next call as --speech-since, to also get what w
 
 The dev server has these routes. Each runs on the game's thread and answers when it is done. Anything unknown or impossible
 is an error with an HTTP status of 400 or more, and so is a command that is not done after 8 seconds:
+    GET  /health          has a line "game: <GAME>". Read before anything else, so that no key goes to another game
     GET  /gui             {"screen": {"id", "name"}, "focus": id, "controls": [{"id", "name", "text", "stop", "region"}]}
                           with every control, also of a long list. text is what is spoken for it. No screen or focus: null
     GET  /ready           "ready", or what the game is still doing, such as "loading: map"
@@ -64,7 +65,9 @@ is an error with an HTTP status of 400 or more, and so is a command that is not 
 """
 import argparse, difflib, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.error, urllib.request
 
-PORT = 9721    # of the first instance of the game. The second has the next one, as in the launch script
+PORT = None    # of the first instance of the game. The second has the next one, as in the launch script. Several games run at
+               # the same time, so there is no default: choose one as onboarding.md says
+GAME = ""      # the name that this mod's /health gives, such as "Fell Seal Access"
 SERVER = ""    # set from --instance
 ALIASES = {"Enter": "Return", "Up": "UpArrow", "Down": "DownArrow", "Left": "LeftArrow", "Right": "RightArrow",
            "Shift+Tab": "LeftShift+Tab", **{str(n): f"Alpha{n}" for n in range(10)}}  # Unity's names
@@ -96,7 +99,25 @@ def stop(message):
 
 # The mod's dev server
 
+checked = False  # whether the server is that of this game
+
+
+def check_game():
+    global checked
+    try:
+        answer = call("/health")
+    except NoAnswer:
+        raise
+    except Stopped as e:
+        answer = str(e)
+    if f"game: {GAME}" not in answer.splitlines():
+        sys.exit(f'WRONG GAME: {SERVER}/health does not say "game: {GAME}". Nothing was sent to it. It answered: {answer[:200]}')
+    checked = True
+
+
 def call(route, body=None):
+    if not checked and route != "/health":
+        check_game()
     data = None if body is None else body.encode("utf-8")
     try:
         with urllib.request.urlopen(urllib.request.Request(SERVER + route, data=data), timeout=40) as reply:
@@ -511,6 +532,8 @@ def main():
     parser.add_argument("--file", help="a file with one step on each line")
     parser.add_argument("steps", nargs="*")
     args = parser.parse_args()
+    if not PORT or not GAME:
+        parser.exit(2, "NOTHING WAS DONE: set PORT and GAME for this game at the top of driver.py\n")
     if args.instance < 1:
         parser.error("--instance begins with 1")
     SERVER = f"http://127.0.0.1:{PORT + args.instance - 1}"

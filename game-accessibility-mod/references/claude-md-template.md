@@ -30,7 +30,7 @@ Before the first change, even if the session began as a question, and after ever
 
 - <Decompiling: script, where the source is. The game's folder is in `game.props`. Neither is committed>
 - <Test run: launch script with `start --enable-sandbox --muted`, `stop` and `restart`. Tests may run in the installation that the player starts, but leave nothing behind that changes how it starts: the launch script removes its settings as soon as the game has read them, and `stop` removes them if a start was interrupted. `--disable-sandbox` uses the player's own saves and account, only when the user asks for it>
-- <Dev server: address and routes>
+- <Dev server: address, the ten ports reserved for this mod, and routes>
 - <Driving the game: `tools/driver.py`, with an example>
 - Development tools: <which of those in the skill's `references/onboarding.md` work, which are missing and why, and which the user declined, with the date>
 - Reading code: `python tools/functions.py <file>` lists its functions, `<file> <name>` prints one, `<folder> "find:<text>"` says in which functions a text is. List first, then print only the functions that you need. Of one over 250 lines it prints an outline: read only the parts that matter
