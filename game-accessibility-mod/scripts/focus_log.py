@@ -1,5 +1,5 @@
-"""Writes down which window has the focus, about 30 times a second, without changing it. For checking that a start or a
-quit of the game leaves the focus where it was. Only for Windows. Needs only Python 3. Copy it into the mod as tools/focus_log.py.
+"""Writes a line each time another window gets the focus. It looks about 30 times a second and changes nothing. For checking that a
+start or quit of the game leaves the focus where it was. Only for Windows. Needs only Python 3. Copy it into the mod as tools/focus_log.py.
 
     python tools/focus_log.py --game "Fell Seal" --until build/focus-stop --out test-output/focus.txt
 

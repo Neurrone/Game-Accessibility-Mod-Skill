@@ -44,7 +44,7 @@ Ensure the tools are installed to work on the game, offering to help if any are 
 
 ## Step 3: launch script
 
-Read how the grimdark entry in [example-mods.md](example-mods.md) does this before designing it. Write a launch script that launches the game on the normal desktop so it doesn't take keyboard focus or bring its window to the front. Check that this holds for the whole startup, also at the moment when the window is created
+Read how the grimdark entry in [example-mods.md](example-mods.md) does this before designing it. Write a launch script that launches the game so it doesn't take keyboard focus or bring its window to the front. If its window still comes to the front at some starts, muted runs may use a Windows desktop of their own (`CreateDesktop`). NVDA can't be found from there, and Prism takes another voice, such as UIA, without an error. So runs that speak use the normal desktop, and the dev server refuses to turn speech on in a hidden one. Check that this holds for the whole startup, also at the moment when the window is created
 
 ## Step 4: Initialization
 
@@ -72,7 +72,7 @@ Set up the following by copying the code from the `Darkvision` mod and adapting 
    Try it before a test plays the game: the player's save folder is unchanged after a run, the game's folder has its normal settings as soon as `start` returns and after an interrupted start, the log says that the store is cut off, the focus stays through start and quit, and if several instances are allowed, a key sent to one does not change the other
 
 3. Graph UI framework and exposing the UI via the dev server, with the review buffers (from `soc-access`)
-4. Prism integration. Let Prism detect the screen reader by itself. Do not rely on screen reader support built into the engine, such as Godot's AccessKit integration
+4. Prism integration. Let Prism detect the screen reader by itself. Muted tests don't show whether this works: start the game once on the normal desktop with the user's screen reader running, tell them before, and check in the log which one was chosen. Do not rely on screen reader support built into the engine, such as Godot's AccessKit integration
 5. Internationalization
 6. Command rebinding
 7. Context-sensitive help (from `soc-access`), with commands that only work on the current screen shown first
