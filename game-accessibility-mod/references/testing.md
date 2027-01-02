@@ -1,6 +1,6 @@
 # Testing
 
-How to run tests in the game, and the cases to try. Read it when the first version of the code is written, or before a review in the game.
+How to run tests in the game, and the cases to try. How much to test is decided by the level in "How much to check" in `SKILL.md`. Read it when the first version of the code is written, or before a review in the game.
 
 ## What to test
 
@@ -27,7 +27,7 @@ Use equivalence partitioning, and try one case of each group and its edges:
 
 ## Cases to try
 
-Groups often differ in these ways. Go through the list for each screen, and for each kind of control and event on it.
+Groups often differ in these ways. Go through the list for each new or rebuilt screen, and for each kind of control and event on it. For a change, take only what it can affect.
 
 1. **Keys**: every key and control that the screen, its hints and the command list name, also on an empty item, a disabled one and plain text. The game's own keys. A key held down, pressed twice quickly, and pressed during an animation or the enemy's turn
 2. **Amounts**: nothing, one, two, and more than fit on the screen, with End, Page Down and typing letters. Two items that are the same

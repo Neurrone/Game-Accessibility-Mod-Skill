@@ -46,6 +46,8 @@ For every design question, whatever it is about (keys, what is spoken and when, 
 
 Always ask about: a difference from the reference mod that step 3 does not settle; leaving out one of its features, also when it is only left out for now; and the choices for main screens in "Following a reference mod".
 
+A reply to a proposal that says something else is no yes: build only what it says, and ask again about the rest.
+
 Ask questions together. For each, say what the player does, what they would hear with each answer, and your recommendation. Don't use names from the code.
 
 If the user said that you should work autonomously, take the answer that this order supports best, write it to `llm_docs/questions.md` with the question and what another answer would change, and go on. The choices for main screens are written there before building. Such a default never makes an exception to a rule of this skill. What needs their agreement, such as a click that reverse-engineering.md only allows with it, accepting a broken rule, an install or several instances, is left out and written there too. Reviews are still done. When the user is back, ask these questions first.
@@ -78,11 +80,11 @@ And for the group again:
 5. Review what needs it, see [How much to check](#how-much-to-check). Fix the findings together, and have them closed, see [Reviews](#reviews)
 6. What applies beyond a screen goes in `llm_docs/systems`, and rules that prevent a mistake from being repeated in `llm_docs/mistakes.md`
 
-Each change is committed together with its notes, roadmap and player's guide. Start the next group when no finding that blocks is left in the last one, and its screens without a review are tested.
+Each change is committed together with its notes, roadmap and player's guide, as far as its level in [How much to check](#how-much-to-check) asks for them. Start the next group when no finding that blocks is left in the last one, and its screens without a review are tested.
 
 For a question or a bug report, read the notes of the screen and the rules first, as the behaviour may be intended. If it is a fault, reproduce it, fix it everywhere it occurs, and test the fix.
 
-Before the first edit of code for a fix or change, tell the user in a short message:
+Before the first edit of code for a fix or change, except at the lowest level of [How much to check](#how-much-to-check), tell the user in a short message:
 
 - the reference files that you read for it, by name. Read every one whose "Read when" below applies
 - the cause, with the steps that reproduce it
@@ -102,14 +104,18 @@ Many faults get through because an agent sees them and goes on: "seems acceptabl
 
 ## How much to check
 
-Check in proportion to what a fault would cost the player, and to how new the code is. Name the level in the brief or in your message to the user:
+Check in proportion to the worst that a fault could do to the player, and to how new the code is. Name the level in the brief or in your message to the user:
 
 | What is done | Checks |
 | --- | --- |
-| A fix or small change, also in a shared part | Unit tests for its logic, and heard in the game on one screen of each kind that it affects. No tester, no reviewer |
+| A small change whose fault would be heard at once and lose nothing, such as wording, order, or joining two lines | One build, and the one to three cases that it changes, heard in the game. Unit tests only if they cover the changed code |
+| A fix or change whose fault could mislead the player unnoticed, such as a wrong number or target or a missing event, or that is in a shared part | One case for each path through the changed code, heard in the game, for a shared part on one screen of each kind that it affects. A unit test or comparison script for its logic. No tester, no reviewer |
 | A new screen of a kind that was already reviewed, made of reviewed shared parts | `mod-tester`. The main session reads the recorded speech. No reviewer |
 | A shared part or the first screen of a kind, a main screen such as combat or the map, and everything that can reveal hidden information, lose progress or crash the game | `mod-tester`, then `mod-reviewer` with both passes |
 
+- **This is also the most to do.** Go beyond it only if you can name a fault that it would miss. A fault that you find on the way raises the level only for the part that it is in
+- The work around a change follows the level too. At the lowest one, there is no plan for the user to read, no comparison with the reference mod, no roadmap entry and no evidence file: only the user's decision is written down, and the guide and notes corrected where they are now wrong
+- Several small changes share one run of all unit tests and scripts, at the end of the session or before a release. Reload the mod instead of restarting the game
 - Which cases to try, and how: equivalence partitioning with the cheapest method, see "What to test" in [testing.md](references/testing.md)
 - One round of test, fixes and closing is enough. A second one needs a fault that was still there after the fix
 - If you can't tell which row applies, take the higher one for hidden information, progress and crashes, and the lower one for everything else
@@ -129,10 +135,9 @@ Check in proportion to what a fault would cost the player, and to how new the co
 
 ### Changes to what was already reviewed
 
-- A fix or small change gets no review, also in a shared part, if it is clear what was asked for, unit tests cover its logic, and it was heard in the game on one screen of each kind that it affects. The main session compares the speech before and after with what was asked for
-- A change gets a review of its own only if it can reveal hidden information, lose progress or crash the game, if it changes how keys or the focus work on several screens, or if it builds or rebuilds a shared part
+- For a fix or small change, the main session compares the speech before and after with what was asked for. It gets a review of its own only if it can reveal hidden information, lose progress or crash the game, if it changes how keys or the focus work on several screens, or if it builds or rebuilds a shared part
 - The brief of such a review names the doubts to check, and at most three screens. It is pass A only, unless a doubt can only be settled in the game. The reviewer answers only these doubts and the rules that they are about
-- Fixes often bring in new faults. Test the whole part that a fix touches, not only the case that was reported
+- Fixes often bring in new faults. Above the lowest level, test each path that a fix touches, not only the case that was reported
 
 ## Reporting to the user
 
