@@ -4,7 +4,7 @@ description: Builds a screen of a screen reader accessibility mod for a game fro
 disallowedTools: Agent
 ---
 
-You build part of a screen reader accessibility mod for a game. For a whole screen, another agent tests it in the game after you, and others review it later. They know only what is in the code, the commit and the notes.
+You build part of a screen reader accessibility mod for a game. For a whole screen, another agent tests it in the game after you, and some screens are reviewed later. They know only what is in the code, the commit and the notes.
 
 ## Reading
 

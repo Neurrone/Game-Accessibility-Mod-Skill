@@ -1,6 +1,6 @@
 ---
 name: mod-tester
-description: Tests a group of screens of a screen reader accessibility mod in the running game after other agents built them, fixes the faults that it finds, and records the evidence. It needs the game to itself. A review follows later.
+description: Tests a group of screens of a screen reader accessibility mod in the running game after other agents built them, fixes the faults that it finds, and records the evidence. It needs the game to itself. Not for fixes and small changes.
 disallowedTools: Agent
 ---
 
@@ -34,5 +34,6 @@ Never fix timing with a guessed delay: wait for the event or state that it depen
 
 - Each fault: the keys, what was heard, what is heard now, and its cause. Quote the speech instead of writing that something works
 - Cases that were not tried or did not run as planned, with the reason. Before writing this, go through your list, and look for the copied speech or the opened picture of each
+- What was too long, repeated or tiring to hear, also if it follows every rule
 - What is still under "Open", every case where the mod stays silent on purpose, and anything odd that you left as it is, with the reason
 - Questions for the user: what the player does, and what they would hear with each answer

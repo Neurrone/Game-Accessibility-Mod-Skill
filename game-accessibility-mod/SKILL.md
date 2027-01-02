@@ -11,16 +11,16 @@ The goal of this skill is to produce high-quality mods for making a game accessi
 - Equivalence: the player learns what a sighted player sees, and nothing that they should not be aware of, such as unexplored locations. The mod never pauses, chooses or acts for the player, and doesn't offer that as an option either, even one that's off by default. If they can't react well, make the information earlier, shorter or use a sound cue
 - Stability: screens are built from the game's own objects, and actions call the game's own code, only in the ways that [reverse-engineering.md](references/reverse-engineering.md) allows.
 - UI: everything that the player can do on the game's own screen can be found in the tab order, not only through a hotkey. The mod's own aids, such as a map cursor or scanner, may be keys alone. Information that can only be read doesn't need a tab stop if the player can find it another way: in a review buffer, or with a key that the mod's command list shows
-- Speech: announcements are brief and put the part that varies first, e.g, "grass" rather than "plot grass". Leave out filler and routine key hints, but never leave out or reword the game's own information. Silence is a valid answer when it has one clear meaning, such as "wall" or "nothing happened". Choose the most common, least interesting case as the silent one. Silence is a fault when something changed, or when the player can't tell what it means. Queue speech by default, so that game events are not lost. A key press stops earlier speech: screen readers on Windows already do this, so the mod only needs to do it for voices it controls itself, such as a system voice
+- Speech: announcements are brief and put the part that varies first, e.g, "grass" rather than "plot grass". Leave out filler and routine key hints, but never leave out or reword the game's own information: long tooltips may be left to the review buffer by a setting, see PLAY-4 in [screens.md](references/screens.md). Silence is a valid answer when it has one clear meaning, such as "wall" or "nothing happened". Choose the most common, least interesting case as the silent one. Silence is a fault when something changed, or when the player can't tell what it means. Queue speech by default, so that game events are not lost. A key press stops earlier speech: screen readers on Windows already do this, so the mod only needs to do it for voices it controls itself, such as a system voice
 - Restraint: the mod adds nothing of its own invention, see CODE-9 in [screens.md](references/screens.md). If something is dangerous, change the structure instead, such as initial focus for a screen
 
 ## Who does what
 
 - The main session briefs, checks and talks to the user, and commits its own changes. It does not build screens, nor the base of the mod in onboarding, as this fills context. It makes small changes to existing screens directly, unless they need research in more than a few files
-- A new or rebuilt screen goes through three subagents, one after the other, each always a new one:
+- A new or rebuilt screen goes through these subagents, one after the other, each always a new one. [How much to check](#how-much-to-check) says which screens need the reviewer:
   - `game-accessibility:mod-builder` reads the game's code, and writes the notes and the code, with unit tests, without the game
   - `game-accessibility:mod-tester` tests a finished group of screens in the game and fixes it
-  - `game-accessibility:mod-reviewer` reviews the tested group
+  - `game-accessibility:mod-reviewer` reviews what needs a review in the tested group
 - Only a screen that is too large for one builder, such as the main screen of combat, first goes to `game-accessibility:mod-researcher`, which writes the notes. First consider dividing the screen between two builders instead
 - They hand over in files only: the notes with their "Open" list, the commit, and `test-output/<screen>.md`. No agent waits for another or for the user, and none is continued later, as that costs as much as reading its whole conversation again: start a new one
 - They read the rules themselves. Don't repeat, summarize or narrow the rules in a brief. It only has:
@@ -75,10 +75,10 @@ Then for each screen, with its last finished step in the roadmap:
 And for the group again:
 
 4. Test it as a whole, including what happens between its screens. A group that is too large for one tester is divided by situation, such as the player's turn and the enemies' turn, not by screen. Read the report and "Open", see [No loose ends](#no-loose-ends). A fault that the tester could not fix goes to a new builder, and then to a new tester for what it touches. If it fails again, look for the cause yourself instead of starting a third round
-5. Review it as a whole as well. Fix the findings together, and have them closed, see [Reviews](#reviews)
+5. Review what needs it, see [How much to check](#how-much-to-check). Fix the findings together, and have them closed, see [Reviews](#reviews)
 6. What applies beyond a screen goes in `llm_docs/systems`, and rules that prevent a mistake from being repeated in `llm_docs/mistakes.md`
 
-Each change is committed together with its notes, roadmap and player's guide. Start the next group when no finding that blocks is left in the last one.
+Each change is committed together with its notes, roadmap and player's guide. Start the next group when no finding that blocks is left in the last one, and its screens without a review are tested.
 
 For a question or a bug report, read the notes of the screen and the rules first, as the behaviour may be intended. If it is a fault, reproduce it, fix it everywhere it occurs, and test the fix.
 
@@ -96,26 +96,42 @@ If a question for the user is open, ask it and wait, unless they said that you s
 Many faults get through because an agent sees them and goes on: "seems acceptable", "I'll look at that later", "not verified", "hard to set up".
 
 - Write each of these under "Open" in the screen's notes at the moment it comes up: anything odd in a test, a case not tried, a plan put off, a state that was hard to reach, a silence, a guess
-- Before the review, each one is fixed, tested, or put to the user. An oddity may be explained away only with the place in the game's code that causes it. A doubt about the mod's own code is settled by trying it in the game, not by reading
+- Before the review, each one is fixed, tested, or put to the user. An oddity may be explained away only with the place in the game's code that causes it. A doubt about what the player hears is settled by trying it in the game, not by reading. For any other doubt, use the cheapest method, see "What to test" in [testing.md](references/testing.md)
 - When a screen is built or rebuilt, every fault that a player can meet on it is part of the task, also if the cause is older or in a shared part. This wins over a general instruction to leave existing faults alone. Fix it in the shared part, and try the fix on the other screens that use that part. Only a fault that cannot be met on this screen is reported without fixing it
 - What truly cannot be tested stays there with the reason, and the user is told
 
+## How much to check
+
+Check in proportion to what a fault would cost the player, and to how new the code is. Name the level in the brief or in your message to the user:
+
+| What is done | Checks |
+| --- | --- |
+| A fix or small change, also in a shared part | Unit tests for its logic, and heard in the game on one screen of each kind that it affects. No tester, no reviewer |
+| A new screen of a kind that was already reviewed, made of reviewed shared parts | `mod-tester`. The main session reads the recorded speech. No reviewer |
+| A shared part or the first screen of a kind, a main screen such as combat or the map, and everything that can reveal hidden information, lose progress or crash the game | `mod-tester`, then `mod-reviewer` with both passes |
+
+- Which cases to try, and how: equivalence partitioning with the cheapest method, see "What to test" in [testing.md](references/testing.md)
+- One round of test, fixes and closing is enough. A second one needs a fault that was still there after the fix
+- If you can't tell which row applies, take the higher one for hidden information, progress and crashes, and the lower one for everything else
+- The checks are about the mod's faults. They don't replace looking at a screen as its player: whoever tests also says what was too long, repeated or tiring to hear, also if it follows every rule
+
 ## Reviews
 
-- The roadmap shows each screen as not started, researched (only if a researcher did it), built, tested or reviewed. "Reviewed" links to its `llm_docs/screens/<screen>/review.md`. Screens that existed before this skill was added are shown as "before this workflow"
+- The roadmap shows each screen as not started, researched (only if a researcher did it), built, tested or reviewed. A screen that needs no review is finished when it is tested. "Reviewed" links to its `llm_docs/screens/<screen>/review.md`. Screens that existed before this skill was added are shown as "before this workflow"
 - A shared part gets one review in `llm_docs/systems/reviews/<part>.md`. Screens that use it do not answer the same rules again
 - A reviewer gets one group of screens, or a part of a large one, and answers both passes before anything is fixed: pass A from the code, pass B in the running game. If no copy of the game is free, a reviewer may do pass A alone meanwhile
 - **Blocks**: a finding that a player would notice, that may crash the game or lose progress, or that breaks CODE-1, CODE-2 or CODE-5 to CODE-9. **Tidiness**: everything else, such as duplicated code, long files or missing unit tests. Collect tidiness, and fix it together before a release
 - Wrong findings have broken working code. Before passing on one that contradicts a decision, the reference mod or how the game behaves, check it yourself, or ask the user. One about what is heard that was only read in the code is reproduced in the game before it is fixed
-- A finding that blocks is closed by a reviewer, never by the one who fixed it. One reviewer checks all fixes of a batch together
+- A finding about hidden information, lost progress or a crash is closed by a reviewer, never by the one who fixed it. One reviewer checks all of these in a batch together. The main session closes the others, by comparing the speech before and after the fix
 - "accepted" is a broken rule that the user agreed to, with a link to the decision about this very use. A session never accepts for the user
 - A screen is reviewed when every rule of both passes has an answer with evidence, and each finding that blocks is fixed or accepted
 - After a batch, tell the user which rules were broken on several screens and why, and suggest a change to the skill if one would have prevented it
 
 ### Changes to what was already reviewed
 
-- A change gets a review of its own if it touches a shared part, hidden information, what can be lost, or the behaviour of several controls. The reviewer answers only the rules that it can affect
-- For any other change, the main session compares the speech before and after with what was asked for
+- A fix or small change gets no review, also in a shared part, if it is clear what was asked for, unit tests cover its logic, and it was heard in the game on one screen of each kind that it affects. The main session compares the speech before and after with what was asked for
+- A change gets a review of its own only if it can reveal hidden information, lose progress or crash the game, if it changes how keys or the focus work on several screens, or if it builds or rebuilds a shared part
+- The brief of such a review names the doubts to check, and at most three screens. It is pass A only, unless a doubt can only be settled in the game. The reviewer answers only these doubts and the rules that they are about
 - Fixes often bring in new faults. Test the whole part that a fix touches, not only the case that was reported
 
 ## Reporting to the user

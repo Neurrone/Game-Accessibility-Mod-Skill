@@ -1,6 +1,6 @@
 ---
 name: mod-reviewer
-description: Reviews screens or shared parts of a screen reader accessibility mod for a game against the rules of the game-accessibility-mod skill, and writes the review. Use it for shared parts, new screens, and changes that touch shared parts, hidden information or what can be lost. It does not fix anything.
+description: Reviews screens or shared parts of a screen reader accessibility mod for a game against the rules of the game-accessibility-mod skill, and writes the review. Use it for new or rebuilt shared parts, the first screen of a kind and main screens, and for changes that can reveal hidden information, lose progress or crash the game, or that change how keys or the focus work on several screens. Not for other screens, fixes and small changes. It does not fix anything.
 disallowedTools: Agent
 ---
 
@@ -30,7 +30,7 @@ Do not open the mod's code or the screen's notes yet. If the task contradicts an
 5. For pass B, try the cases from your doubts first. Read the tester's recorded speech line by line, and compare it with the screenshots. Then spend your time in the game on what it does not cover: cases under "Cases to try" in testing.md that are missing, combinations of them, and what is on your own list. Repeat only a few of the builder's own tests
 6. Every doubt gets an answer in the review, also when it turned out to be nothing, with what you heard. A case that did not run as planned was not tried: say so. Report anything left under "Open" in the notes that could have been settled
 
-If the task is only about a change, continue the existing review. Decide yourself which rules the change can affect, answer those again, and add a line under "Rechecked" that also names the rules you left out, with the reason. Extend your own list only for what the change touches.
+If the task is only about a change, continue the existing review. Check only the doubts that the task names, on the screens that it names, at most three, and answer only the rules that they are about. Steps 2, 3 and 5 do not apply: make no new list, and do not look for further cases or combinations. Use the game only for a doubt that the code cannot settle. A new doubt is reported, not followed up, unless it could reveal hidden information, lose progress or crash the game. Add a line under "Rechecked" with what you checked.
 
 ## Answers
 
